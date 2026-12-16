@@ -4,12 +4,15 @@ import android.content.Context
 import com.example.alarmacomunitariazaror.data.local.AlertaDao
 import com.example.alarmacomunitariazaror.data.local.AppDatabase
 import com.example.alarmacomunitariazaror.data.local.UsuarioDao
+import com.example.alarmacomunitariazaror.data.remote.ActualizarUsuarioRequestRemoto
 import com.example.alarmacomunitariazaror.data.remote.AlertaRemota
 import com.example.alarmacomunitariazaror.data.remote.AlertaRequestRemoto
 import com.example.alarmacomunitariazaror.data.remote.AlertasApi
+import com.example.alarmacomunitariazaror.data.remote.CambiarRolRequestRemoto
 import com.example.alarmacomunitariazaror.data.remote.ClimaApi
 import com.example.alarmacomunitariazaror.data.remote.EstadoRequestRemoto
 import com.example.alarmacomunitariazaror.data.remote.LoginRequestRemoto
+import com.example.alarmacomunitariazaror.data.remote.RecuperarClaveRequestRemoto
 import com.example.alarmacomunitariazaror.data.remote.RegistroRequestRemoto
 import com.example.alarmacomunitariazaror.data.remote.ResultadoRemoto
 import com.example.alarmacomunitariazaror.data.remote.RetrofitClient
@@ -18,6 +21,7 @@ import com.example.alarmacomunitariazaror.data.remote.UsuariosApi
 import com.example.alarmacomunitariazaror.data.remote.llamar
 import com.example.alarmacomunitariazaror.model.Alerta
 import com.example.alarmacomunitariazaror.model.Clima
+import com.example.alarmacomunitariazaror.model.RolUsuario
 import com.example.alarmacomunitariazaror.model.Usuario
 import com.example.alarmacomunitariazaror.model.Vecino
 import com.example.alarmacomunitariazaror.model.descripcionClima
@@ -193,9 +197,15 @@ class AlarmaRepository(
 
     // ---------------------------------------------------------------- Usuarios
 
-    override suspend fun registrarUsuario(nombre: String, correo: String, clave: String, direccion: String): ResultadoAuth {
+    override suspend fun registrarUsuario(
+        nombre: String,
+        correo: String,
+        clave: String,
+        direccion: String,
+        rol: RolUsuario
+    ): ResultadoAuth {
         val correoNormal = correo.trim().lowercase()
-        val datos = RegistroRequestRemoto(nombre.trim(), correoNormal, clave, direccion.trim())
+        val datos = RegistroRequestRemoto(nombre.trim(), correoNormal, clave, direccion.trim(), rol.name)
         return when (val r = llamar { usuariosApi.registrar(datos) }) {
             is ResultadoRemoto.Exito -> ResultadoAuth.Exito(guardarCuenta(r.datos, clave), enLinea = true)
             is ResultadoRemoto.ErrorHttp ->
@@ -207,7 +217,7 @@ class AlarmaRepository(
                 } else {
                     val nuevo = Usuario(
                         nombre = datos.nombre, correo = correoNormal,
-                        claveHash = clave.sha256(), direccion = datos.direccion
+                        claveHash = clave.sha256(), direccion = datos.direccion, rol = rol.name
                     )
                     usuarioDao.insertar(nuevo)
                     ResultadoAuth.Exito(usuarioDao.buscarPorCorreo(correoNormal) ?: nuevo, enLinea = false)
@@ -242,17 +252,76 @@ class AlarmaRepository(
             correo = remoto.correo,
             claveHash = clave.sha256(),
             direccion = remoto.direccion,
-            remoteId = remoto.id
+            remoteId = remoto.id,
+            // El rol manda el servidor; si no lo informa se conserva el que ya tenia la cuenta
+            rol = remoto.rol?.let { RolUsuario.desde(it).name } ?: existente?.rol ?: RolUsuario.VECINO.name
         )
         if (existente == null) usuarioDao.insertar(actualizado) else usuarioDao.actualizar(actualizado)
         return usuarioDao.buscarPorCorreo(remoto.correo) ?: actualizado
     }
 
+    // Editar el perfil de una cuenta ya sincronizada exige conexion, para no dejar el servidor distinto.
+    // Una cuenta creada sin conexion (remoteId = null) solo existe en el telefono y se actualiza en Room.
+    override suspend fun actualizarPerfil(usuario: Usuario, nombre: String, direccion: String): ResultadoAuth {
+        val nombreLimpio = nombre.trim()
+        val direccionLimpia = direccion.trim()
+        val remoteId = usuario.remoteId
+        if (remoteId == null) {
+            val local = usuario.copy(nombre = nombreLimpio, direccion = direccionLimpia)
+            usuarioDao.actualizar(local)
+            return ResultadoAuth.Exito(local, enLinea = false)
+        }
+        val datos = ActualizarUsuarioRequestRemoto(nombreLimpio, direccionLimpia)
+        return when (val r = llamar { usuariosApi.actualizar(remoteId, datos) }) {
+            is ResultadoRemoto.Exito -> {
+                val actualizado = usuario.copy(
+                    nombre = r.datos.nombre,
+                    direccion = r.datos.direccion,
+                    rol = r.datos.rol?.let { RolUsuario.desde(it).name } ?: usuario.rol
+                )
+                usuarioDao.actualizar(actualizado)
+                ResultadoAuth.Exito(actualizado, enLinea = true)
+            }
+            is ResultadoRemoto.ErrorHttp -> ResultadoAuth.Error(r.mensaje)
+            is ResultadoRemoto.SinConexion ->
+                ResultadoAuth.Error("Sin conexión: necesitas conexión con el servidor para guardar tu perfil")
+        }
+    }
+
+    // Solo se puede con el servidor: la direccion registrada se verifica en ms-usuarios.
+    // Si sale bien, Room guarda la clave nueva para que el inicio de sesion sin conexion tambien la acepte.
+    override suspend fun recuperarClave(correo: String, direccion: String, nuevaClave: String): ResultadoAuth {
+        val datos = RecuperarClaveRequestRemoto(correo.trim().lowercase(), direccion.trim(), nuevaClave)
+        return when (val r = llamar { usuariosApi.recuperarClave(datos) }) {
+            is ResultadoRemoto.Exito -> ResultadoAuth.Exito(guardarCuenta(r.datos, nuevaClave), enLinea = true)
+            is ResultadoRemoto.ErrorHttp ->
+                if (r.codigo == 401) ResultadoAuth.CredencialesInvalidas else ResultadoAuth.Error(r.mensaje)
+            is ResultadoRemoto.SinConexion ->
+                ResultadoAuth.Error("Sin conexión: necesitas conexión con el servidor para recuperar tu clave")
+        }
+    }
+
+    // Solo la DIRECTIVA puede cambiar roles; el servidor lo valida con solicitanteId (403 si no lo es).
+    // Si la cuenta tambien esta en este telefono, se actualiza su rol en Room.
+    override suspend fun cambiarRolUsuario(id: Long, nuevoRol: RolUsuario, solicitanteId: Long): ResultadoRemoto<Unit> =
+        when (val r = llamar { usuariosApi.cambiarRol(id, CambiarRolRequestRemoto(nuevoRol.name, solicitanteId)) }) {
+            is ResultadoRemoto.Exito -> {
+                usuarioDao.buscarPorCorreo(r.datos.correo)?.let {
+                    usuarioDao.actualizar(it.copy(rol = RolUsuario.desde(r.datos.rol ?: nuevoRol.name).name))
+                }
+                ResultadoRemoto.Exito(Unit)
+            }
+            is ResultadoRemoto.ErrorHttp -> r
+            is ResultadoRemoto.SinConexion -> r
+        }
+
     // Los vecinos del sector son las cuentas registradas en ms-usuarios
     override suspend fun obtenerVecinos(): ResultadoRemoto<List<Vecino>> =
         when (val r = llamar { usuariosApi.listar() }) {
             is ResultadoRemoto.Exito ->
-                ResultadoRemoto.Exito(r.datos.map { Vecino(it.nombre, it.direccion, "Vecino") })
+                ResultadoRemoto.Exito(
+                    r.datos.map { Vecino(it.nombre, it.direccion, RolUsuario.desde(it.rol).etiqueta, it.id) }
+                )
             is ResultadoRemoto.ErrorHttp -> r
             is ResultadoRemoto.SinConexion -> r
         }
