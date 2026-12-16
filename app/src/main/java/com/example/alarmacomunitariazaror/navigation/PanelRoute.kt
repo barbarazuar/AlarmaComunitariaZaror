@@ -12,14 +12,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import com.example.alarmacomunitariazaror.model.RolUsuario
 import com.example.alarmacomunitariazaror.nativo.GestorSonido
 import com.example.alarmacomunitariazaror.nativo.GestorUbicacion
 import com.example.alarmacomunitariazaror.nativo.ManejadorFoto
@@ -46,7 +48,9 @@ fun PanelRoute(
     alarmaViewModel: AlarmaViewModel,
     onIrAHistorial: () -> Unit,
     onIrAVecinos: () -> Unit,
-    onCerrarSesion: () -> Unit
+    onIrAPerfil: () -> Unit = {},
+    onCerrarSesion: () -> Unit,
+    rolUsuario: RolUsuario = RolUsuario.VECINO
 ) {
     val context = LocalContext.current
     val panel by alarmaViewModel.panel.collectAsState()
@@ -150,9 +154,12 @@ fun PanelRoute(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("DEMO ACADÉMICA") },
+            TopAppBar(
+                title = { Text("Alarma Zaror") },
                 actions = {
+                    IconButton(onClick = onIrAPerfil) {
+                        Icon(Icons.Filled.Person, contentDescription = "Mi perfil")
+                    }
                     IconButton(onClick = onIrAHistorial) {
                         Icon(Icons.Filled.History, contentDescription = "Abrir historial")
                     }
@@ -175,6 +182,7 @@ fun PanelRoute(
                 panel = panel,
                 clima = clima,
                 nombreVecino = usuario?.nombre ?: "Vecino demo",
+                rolUsuario = rolUsuario,
                 onTipoChange = alarmaViewModel::onTipoChange,
                 onDescripcionChange = alarmaViewModel::onDescripcionChange,
                 onTomarFoto = {

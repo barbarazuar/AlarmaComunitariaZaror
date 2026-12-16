@@ -2,6 +2,8 @@ package com.example.alarmacomunitariazaror.ui.screens
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -18,14 +20,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.alarmacomunitariazaror.R
 import com.example.alarmacomunitariazaror.model.ClimaUiState
 import com.example.alarmacomunitariazaror.model.PanelUiState
+import com.example.alarmacomunitariazaror.model.RolUsuario
 import com.example.alarmacomunitariazaror.model.TipoEmergencia
 import com.example.alarmacomunitariazaror.ui.components.CampoValidado
 import com.example.alarmacomunitariazaror.ui.components.ClimaCard
@@ -36,6 +41,7 @@ fun PanelScreen(
     panel: PanelUiState,                          // todo lo que la pantalla muestra
     clima: ClimaUiState,                          // dato de la API externa (clima del sector)
     nombreVecino: String,                         // datos del vecino con sesión iniciada
+    rolUsuario: RolUsuario = RolUsuario.VECINO,
     onTipoChange: (TipoEmergencia) -> Unit,
     onDescripcionChange: (String) -> Unit,
     onTomarFoto: () -> Unit,                      // la acción real (cámara) la decide PanelRoute
@@ -71,17 +77,54 @@ fun PanelScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // --- Tarjeta con los datos del vecino ---
+        // --- Tarjeta con los datos del vecino y logo institucional ---
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
         ) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Person, contentDescription = null, modifier = Modifier.size(40.dp))
+                Surface(
+                    modifier = Modifier.size(46.dp),
+                    shape = CircleShape,
+                    color = Color.White,
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.logo_zaror),
+                        contentDescription = "Logo Zaror",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(6.dp)
+                    )
+                }
                 Spacer(Modifier.width(12.dp))
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(nombreVecino, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text("Sector Población Zaror, Cerrillos", style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(6.dp))
+                    AssistChip(
+                        onClick = {},
+                        enabled = false,
+                        leadingIcon = { Icon(Icons.Filled.Badge, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        label = { Text("Rol: ${rolUsuario.etiqueta}") }
+                    )
+                }
+            }
+        }
+
+        if (rolUsuario.esSoloLectura()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+            ) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Visibility, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = rolUsuario.resumenPrivilegios(),
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             }
         }
@@ -174,10 +217,10 @@ fun PanelScreen(
 
         // --- BOTÓN DE PÁNICO CON ESTADO DE CARGA Y PULSO ---
         Button(
-            // Si la alarma suena, el botón la detiene; si no, intenta activarla
+            // Si la alarma suena, el botón la detiene; si no, intenta activarla (bloqueado para rol Observador)
             onClick = if (panel.alarmaActiva) onDesactivar else onActivar,
             colors = ButtonDefaults.buttonColors(containerColor = colorBoton, contentColor = Color.White),
-            enabled = !panel.guardando,
+            enabled = !panel.guardando && (panel.alarmaActiva || rolUsuario.puedeActivarAlarmas),
             shape = CircleShape,
             contentPadding = PaddingValues(0.dp),
             modifier = Modifier.size(200.dp).scale(escala)   // scale aplica el pulso
@@ -202,7 +245,11 @@ fun PanelScreen(
                 }
             } else {
                 Text(
-                    text = if (panel.alarmaActiva) "DETENER\nALARMA" else "ACTIVAR\nALARMA",
+                    text = when {
+                        !rolUsuario.puedeActivarAlarmas && !panel.alarmaActiva -> "SOLO\nLECTURA"
+                        panel.alarmaActiva -> "DETENER\nALARMA"
+                        else -> "ACTIVAR\nALARMA"
+                    },
                     textAlign = TextAlign.Center,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
@@ -210,7 +257,11 @@ fun PanelScreen(
             }
         }
         Text(
-            text = if (panel.alarmaActiva) "La alarma está sonando…" else "Completa los datos y pulsa el botón",
+            text = when {
+                panel.alarmaActiva -> "La alarma está sonando…"
+                !rolUsuario.puedeActivarAlarmas -> "Tu rol de Observador no permite activar alarmas"
+                else -> "Completa los datos y pulsa el botón"
+            },
             style = MaterialTheme.typography.bodyMedium
         )
         Text(
