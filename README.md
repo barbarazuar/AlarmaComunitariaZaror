@@ -263,8 +263,13 @@ La llave y sus credenciales están en `.private/` y, a petición de la pauta del
 | Llave de firma (.jks) | `.private/alarma-zaror-release.jks` (alias `zaror-release`) |
 | Credenciales de la llave | `.private/signing.properties` |
 | Configuración de firma en el build | `app/build.gradle.kts` (bloque `signingConfigs`, que lee `.private/signing.properties`) |
+| IP del servidor incrustada en la APK | `10.155.41.5` (puertos 8081 y 8082); se registra en `dist/entrega/compilacion.txt` |
 
-La APK de `dist/entrega/` apunta al host indicado en `dist/entrega/compilacion.txt`. Para otro computador (por ejemplo el de la defensa) se recompila con `.\scripts\Preparar-Entrega.ps1 -BackendHost IP_DEL_PC`.
+La APK de `dist/entrega/` está compilada para el computador de la defensa, con la IP **`10.155.41.5`** (ms-usuarios en el puerto 8081 y ms-alertas en el 8082). La IP queda incrustada en la APK (`BuildConfig.BACKEND_HOST`), por lo que:
+
+- El computador que ejecute los microservicios debe tener exactamente esa IP. Se comprueba con `ipconfig` (dirección IPv4 del adaptador Wi-Fi).
+- El teléfono debe estar en la misma red y aceptar el permiso de red local que pide Android 17.
+- Si la IP cambia, hay que recompilar con `.\scripts\Preparar-Entrega.ps1 -BackendHost NUEVA_IP` e instalar la APK nueva.
 
 ## Recorrido para la demostración
 
