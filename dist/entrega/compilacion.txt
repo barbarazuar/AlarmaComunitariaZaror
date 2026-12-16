@@ -1,4 +1,4 @@
-﻿Commit: 1b369843ab1a36fe9d615ac0c8024278a7d3f715
-Backend host: 192.168.1.33
-Generado: 2026-12-16T10:46:38.9550576-03:00
+﻿Commit: 6e31fa13df8993949b32bc241628a0e15e12fad5
+Backend host: 10.134.35.253
+Generado: 2026-12-16T18:48:55.3898917-03:00
 Instalacion y prueba manual en dispositivo: ver docs/EVIDENCIA_ENTREGA.md.
