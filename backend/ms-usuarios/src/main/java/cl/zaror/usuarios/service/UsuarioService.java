@@ -6,7 +6,9 @@ import cl.zaror.usuarios.dto.RegistroRequest;
 import cl.zaror.usuarios.dto.UsuarioResponse;
 import cl.zaror.usuarios.exception.CorreoDuplicadoException;
 import cl.zaror.usuarios.exception.CredencialesInvalidasException;
+import cl.zaror.usuarios.exception.PermisoDenegadoException;
 import cl.zaror.usuarios.exception.RecursoNoEncontradoException;
+import cl.zaror.usuarios.model.RolUsuario;
 import cl.zaror.usuarios.model.Usuario;
 import cl.zaror.usuarios.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -32,7 +34,12 @@ public class UsuarioService {
         if (repo.existsByCorreoIgnoreCase(correo)) {
             throw new CorreoDuplicadoException(correo);
         }
-        Usuario nuevo = new Usuario(req.nombre().trim(), correo, encoder.encode(req.clave()), req.direccion().trim());
+        RolUsuario rol = req.rol() == null ? RolUsuario.VECINO : req.rol();
+        // Nadie puede auto-asignarse privilegios de gestion al registrarse
+        if (rol.puedeMarcarAtendida()) {
+            throw new PermisoDenegadoException("El rol " + rol + " solo lo puede asignar la directiva");
+        }
+        Usuario nuevo = new Usuario(req.nombre().trim(), correo, encoder.encode(req.clave()), req.direccion().trim(), rol);
         return UsuarioResponse.desde(repo.save(nuevo));
     }
 
