@@ -17,6 +17,8 @@ if (-not $herramientas) { throw 'Instala Android SDK Build Tools.' }
 $apksigner = Join-Path $herramientas.FullName 'apksigner.bat'
 Push-Location $raiz
 try {
+    # Gradle/JVM escriben avisos por stderr; con 'Stop' PowerShell 5 los trata como error. Los fallos reales se detectan con $LASTEXITCODE.
+    $ErrorActionPreference = 'Continue'
     & .\gradlew.bat :app:verificarCoberturaDebug :app:lintDebug :app:assembleRelease "-PbackendHost=$BackendHost" --no-configuration-cache --console=plain
     if ($LASTEXITCODE -ne 0) { throw 'Fallo la verificacion o compilacion Android.' }
     Push-Location backend
@@ -24,6 +26,7 @@ try {
         & .\gradlew.bat test jacocoTestReport jacocoTestCoverageVerification --console=plain
         if ($LASTEXITCODE -ne 0) { throw 'Fallo la verificacion del backend.' }
     } finally { Pop-Location }
+    $ErrorActionPreference = 'Stop'
     $apk = Join-Path $raiz 'app/build/outputs/apk/release/app-release.apk'
     # apksigner escribe avisos de Java por stderr; con 'Stop' PowerShell 5 los trata como error aunque la firma sea valida.
     $previo = $ErrorActionPreference
