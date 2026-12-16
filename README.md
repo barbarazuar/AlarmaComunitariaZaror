@@ -8,19 +8,20 @@ La alarma sonora y las notificaciones son locales. No incluye push a otros telé
 
 | Dato | Detalle |
 |---|---|
-| Asignatura | DSY1105 Desarrollo de Aplicaciones Móviles, Evaluación Parcial 5 |
+| Asignatura | DSY1105 Desarrollo de Aplicaciones Móviles, Evaluación Final Transversal (EFT) |
 | Problema | Una junta de vecinos necesita avisar rápido una emergencia en su sector y dejar un historial de lo ocurrido |
 | Solución | App Android que registra alertas, las guarda en el teléfono (Room) y las sincroniza con dos microservicios Spring Boot. Muestra el clima del sector desde una API externa |
 | Tecnologías | Kotlin, Jetpack Compose (Material 3), MVVM, Room, Retrofit, Spring Boot, H2, Kotest, MockK |
 | Repositorio | https://github.com/barbarazuar/AlarmaComunitariaZaror |
+| Código fuente | App móvil en `app/` (Kotlin, Jetpack Compose). Microservicios en `backend/ms-usuarios` (puerto 8081) y `backend/ms-alertas` (puerto 8082). APK y llave de firma en `dist/entrega/` y `.private/` |
 
 ## Integrantes y roles
 
 | Persona | Integrante | Responsabilidad | Dónde está su trabajo |
 |---|---|---|---|
-| 1 | Cristóbal Conejeros | Interfaz y navegación: validaciones, estados de carga y error, edición y eliminación de alertas, pruebas de validación | `app/.../ui`, `navigation`, `util` |
-| 2 | José Valderrama | Microservicios Spring Boot: entidades, CRUD de alertas, gestión de usuarios, pruebas del backend | `backend/ms-alertas`, `backend/ms-usuarios` |
-| 3 | Bárbara Zúñiga | Integración: Retrofit, repositorio con Room, manejo sin conexión, API externa de clima y sus pruebas | `app/.../data`, `viewmodel` |
+| 1 | Cristóbal Conejeros | Interfaz y navegación: validaciones, estados de carga y error, edición y eliminación de alertas, marca y logo, pantallas de perfil y recuperar clave, interfaz por rol, pruebas de validación | `app/.../ui`, `navigation`, `util` |
+| 2 | José Valderrama | Microservicios Spring Boot: entidades, CRUD de alertas, gestión de usuarios, 4 roles, `recuperar-clave`, `PATCH /rol`, pruebas del backend | `backend/ms-alertas`, `backend/ms-usuarios` |
+| 3 | Barbara Zuñiga | Integración: Retrofit, repositorio con Room, manejo sin conexión, API externa de clima, rol en Room (versión 3), perfil, recuperar clave y cambio de rol en repositorio y ViewModels, y sus pruebas | `app/.../data`, `viewmodel` |
 | 4 | Rodrigo Vidal | Pruebas y cobertura, versión release firmada, documentación y evidencia de entrega | `docs/`, `scripts/`, `app/build.gradle.kts` |
 
 Los aportes de cada integrante se ven en el historial de commits de GitHub y en las tareas de Trello (ver más abajo). Cada integrante defiende el proyecto de forma individual.
@@ -301,12 +302,19 @@ Tablero con las listas **Por hacer**, **En curso** y **Finalizado**. Tarjetas po
 
 Trabajo de la evaluación final (EFT), con sus commits en GitHub:
 
-| Persona | Entrega EFT | Commits | Rama |
-|---|---|---:|---|
-| 1 Cristóbal Conejeros | Marca y logo, pantalla de perfil, recuperación de clave, interfaz por rol | 5 | `feature/eft-ui-cristobal` |
-| 2 José Valderrama | 4 roles, `recuperar-clave`, `PATCH /rol`, pruebas del backend | 4 | `feature/backend-roles-recuperacion` |
-| 3 Bárbara Zúñiga | Rol en Room, perfil, clave y roles en repositorio y ViewModels | 4 | `feature/eft-integracion-persona3` |
-| 4 Rodrigo Vidal | Verificación de POO, cobertura, documentación y entrega | ver rama | `feature/eft-calidad-cierre-persona4` |
+| Persona | Entrega EFT | Commits EFT | Commits totales | Rama |
+|---|---|---:|---:|---|
+| 1 Cristóbal Conejeros | Marca y logo, pantalla de perfil, recuperación de clave, interfaz por rol | 5 | 13 | `feature/eft-ui-cristobal` |
+| 2 José Valderrama | 4 roles, `recuperar-clave`, `PATCH /rol`, pruebas del backend | 4 | 19 | `feature/backend-roles-recuperacion` |
+| 3 Barbara Zuñiga | Rol en Room, perfil, clave y roles en repositorio y ViewModels | 6 | 34 | `feature/eft-integracion-persona3` |
+| 4 Rodrigo Vidal | Verificación de POO, cobertura, documentación, APK firmada y entrega | 7 | 20 | `feature/eft-calidad-cierre-persona4` |
+
+Los conteos excluyen los commits de merge, corresponden a la rama `main` al 16 de diciembre de 2026 y se obtienen con el archivo `.mailmap`, que agrupa bajo un solo nombre a quien usó más de una cuenta de GitHub. «Commits EFT» cuenta los realizados desde el 15 de diciembre. Para verificarlos:
+
+```bash
+git shortlog -sn --no-merges main
+git log --no-merges --since=2026-12-15 --format='%aN' main | sort | uniq -c
+```
 
 Enlace del tablero: https://trello.com/b/amQh4xii
 
