@@ -1,21 +1,27 @@
 package com.example.alarmacomunitariazaror.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.alarmacomunitariazaror.R
 import com.example.alarmacomunitariazaror.ui.components.CampoValidado
 import com.example.alarmacomunitariazaror.viewmodel.AuthViewModel
 
@@ -44,12 +50,23 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            Icons.Filled.Notifications,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(72.dp)
-        )
+        Surface(
+            modifier = Modifier.size(96.dp),
+            shape = CircleShape,
+            color = Color.White,
+            shadowElevation = 4.dp,
+            border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.logo_zaror),
+                contentDescription = "Logo Alarma Comunitaria Zaror",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(14.dp)
+            )
+        }
+        Spacer(Modifier.height(12.dp))
         Text("Alarma Comunitaria", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text("Junta de Vecinos Población Zaror", style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(24.dp))

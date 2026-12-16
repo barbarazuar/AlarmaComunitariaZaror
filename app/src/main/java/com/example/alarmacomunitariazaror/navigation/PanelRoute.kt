@@ -151,7 +151,7 @@ fun PanelRoute(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("DEMO ACADÉMICA") },
+                title = { Text("Alarma Zaror") },
                 actions = {
                     IconButton(onClick = onIrAHistorial) {
                         Icon(Icons.Filled.History, contentDescription = "Abrir historial")

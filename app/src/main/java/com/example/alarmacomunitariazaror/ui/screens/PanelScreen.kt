@@ -2,6 +2,8 @@ package com.example.alarmacomunitariazaror.ui.screens
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -18,12 +20,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.alarmacomunitariazaror.R
 import com.example.alarmacomunitariazaror.model.ClimaUiState
 import com.example.alarmacomunitariazaror.model.PanelUiState
 import com.example.alarmacomunitariazaror.model.TipoEmergencia
@@ -71,13 +75,27 @@ fun PanelScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // --- Tarjeta con los datos del vecino ---
+        // --- Tarjeta con los datos del vecino y logo institucional ---
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
         ) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Person, contentDescription = null, modifier = Modifier.size(40.dp))
+                Surface(
+                    modifier = Modifier.size(46.dp),
+                    shape = CircleShape,
+                    color = Color.White,
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.logo_zaror),
+                        contentDescription = "Logo Zaror",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(6.dp)
+                    )
+                }
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(nombreVecino, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
