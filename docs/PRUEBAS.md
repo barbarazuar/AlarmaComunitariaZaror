@@ -42,13 +42,13 @@ Sus resultados no se mezclan con el porcentaje Android.
 
 ## Evidencia de entrega
 
-Medición del 23 de noviembre de 2026, después de agregar la foto de las alertas:
+Medición del 16 de diciembre de 2026, después de agregar roles, perfil y recuperación de clave (Android sobre `main`; ms-usuarios sobre `feature/backend-roles-recuperacion`, aún no integrada a `main`):
 
 | Módulo | Pruebas correctas | Líneas cubiertas de lógica | Cobertura |
 |---|---:|---:|---:|
-| Android | 100 | 433 de 435 | 99,54 % |
+| Android | 148 | 548 de 550 | 99,64 % |
 | ms-alertas | 27 | 50 de 52 | 96,15 % |
-| ms-usuarios | 13 | 26 de 26 | 100 % |
+| ms-usuarios | 35 | 46 de 46 | 100 % |
 
 Android usa `FakeRepositorio` y un dispatcher de pruebas para los ViewModel;
 `MockWebServer` y DAOs en memoria para Repository; y casos de límites para
