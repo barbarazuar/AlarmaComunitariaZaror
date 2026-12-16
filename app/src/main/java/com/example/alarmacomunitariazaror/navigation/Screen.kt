@@ -5,6 +5,7 @@ package com.example.alarmacomunitariazaror.navigation
 sealed class Screen(val route: String, val titulo: String) {
     data object Login : Screen("login", "Iniciar sesión")
     data object Registro : Screen("registro", "Crear cuenta")
+    data object RecuperarClave : Screen("recuperar_clave", "Recuperar contraseña")
     data object Panel : Screen("panel", "Alarma")
     data object Perfil : Screen("perfil", "Mi perfil")
     data object Historial : Screen("historial", "Historial")

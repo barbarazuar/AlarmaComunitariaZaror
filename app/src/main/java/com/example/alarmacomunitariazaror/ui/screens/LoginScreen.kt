@@ -29,7 +29,8 @@ import com.example.alarmacomunitariazaror.viewmodel.AuthViewModel
 fun LoginScreen(
     viewModel: AuthViewModel,
     onIrARegistro: () -> Unit,     // la navegación se la pasa quien llama (AppNavigation)
-    onLoginExitoso: () -> Unit
+    onLoginExitoso: () -> Unit,
+    onIrARecuperarClave: () -> Unit = {}
 ) {
     // collectAsState convierte el StateFlow en un estado de Compose: si cambia, se redibuja
     val estado by viewModel.login.collectAsState()
@@ -116,6 +117,7 @@ fun LoginScreen(
                 Text("Iniciar sesión")
             }
         }
+        TextButton(onClick = onIrARecuperarClave) { Text("¿Olvidaste tu contraseña?") }
         TextButton(onClick = onIrARegistro) { Text("¿No tienes cuenta? Regístrate") }
     }
 }

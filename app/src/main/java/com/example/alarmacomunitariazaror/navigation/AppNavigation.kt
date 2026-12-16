@@ -28,6 +28,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.alarmacomunitariazaror.ui.screens.HistorialScreen
 import com.example.alarmacomunitariazaror.ui.screens.LoginScreen
 import com.example.alarmacomunitariazaror.ui.screens.PerfilScreen
+import com.example.alarmacomunitariazaror.ui.screens.RecuperarClaveScreen
 import com.example.alarmacomunitariazaror.ui.screens.RegistroScreen
 import com.example.alarmacomunitariazaror.ui.screens.VecinosScreen
 import com.example.alarmacomunitariazaror.ui.components.PermisoRedLocal
@@ -55,6 +56,11 @@ fun AppNavigation() {
                             launchSingleTop = true
                         }
                     },
+                    onIrARecuperarClave = {
+                        navController.navigate(Screen.RecuperarClave.route) {
+                            launchSingleTop = true
+                        }
+                    },
                     onLoginExitoso = {
                         navController.navigate(Screen.Panel.route) {
                             popUpTo(navController.graph.findStartDestination().id) {
@@ -64,6 +70,23 @@ fun AppNavigation() {
                         }
                     }
                 )
+            }
+
+            composable(Screen.RecuperarClave.route) {
+                var mensajeRecuperacion by remember { mutableStateOf<String?>(null) }
+                PantallaSecundaria(
+                    titulo = Screen.RecuperarClave.titulo,
+                    onVolver = { navController.popBackStack() }
+                ) {
+                    RecuperarClaveScreen(
+                        mensajeExito = mensajeRecuperacion,
+                        onRecuperar = { _, _, _ ->
+                            // Persona 3 conectará aquí POST /api/usuarios/recuperar-clave desde AuthViewModel
+                            mensajeRecuperacion = "Solicitud validada y lista para sincronizar con el servidor"
+                        },
+                        onVolver = { navController.popBackStack() }
+                    )
+                }
             }
 
             composable(Screen.Registro.route) {
