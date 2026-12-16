@@ -1,6 +1,7 @@
 package cl.zaror.usuarios.controller;
 
 import cl.zaror.usuarios.dto.ActualizarUsuarioRequest;
+import cl.zaror.usuarios.dto.CambiarRolRequest;
 import cl.zaror.usuarios.dto.LoginRequest;
 import cl.zaror.usuarios.dto.RecuperarClaveRequest;
 import cl.zaror.usuarios.dto.RegistroRequest;
@@ -39,6 +40,12 @@ public class UsuarioController {
     @PostMapping("/recuperar-clave")
     public UsuarioResponse recuperarClave(@Valid @RequestBody RecuperarClaveRequest req) {
         return service.recuperarClave(req);
+    }
+
+    // PATCH cambia solo el rol. Body: {"rol": "DELEGADO", "solicitanteId": 3}
+    @PatchMapping("/{id}/rol")
+    public UsuarioResponse cambiarRol(@PathVariable Long id, @Valid @RequestBody CambiarRolRequest req) {
+        return service.cambiarRol(id, req);
     }
 
     @GetMapping

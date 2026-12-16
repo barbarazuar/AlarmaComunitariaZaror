@@ -39,6 +39,11 @@ public class ManejadorErrores {
         return responder(HttpStatus.FORBIDDEN, e.getMessage(), Map.of());
     }
 
+    @ExceptionHandler(UltimaDirectivaException.class)
+    public ResponseEntity<ErrorResponse> ultimaDirectiva(UltimaDirectivaException e) {
+        return responder(HttpStatus.CONFLICT, e.getMessage(), Map.of());
+    }
+
     // JSON mal formado o valor que no existe en un enum (ej: "rol": "ADMIN")
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> jsonInvalido(HttpMessageNotReadableException e) {

@@ -1,6 +1,7 @@
 package cl.zaror.usuarios.service;
 
 import cl.zaror.usuarios.dto.ActualizarUsuarioRequest;
+import cl.zaror.usuarios.dto.CambiarRolRequest;
 import cl.zaror.usuarios.dto.LoginRequest;
 import cl.zaror.usuarios.dto.RecuperarClaveRequest;
 import cl.zaror.usuarios.dto.RegistroRequest;
@@ -9,6 +10,7 @@ import cl.zaror.usuarios.exception.CorreoDuplicadoException;
 import cl.zaror.usuarios.exception.CredencialesInvalidasException;
 import cl.zaror.usuarios.exception.PermisoDenegadoException;
 import cl.zaror.usuarios.exception.RecursoNoEncontradoException;
+import cl.zaror.usuarios.exception.UltimaDirectivaException;
 import cl.zaror.usuarios.exception.VerificacionFallidaException;
 import cl.zaror.usuarios.model.RolUsuario;
 import cl.zaror.usuarios.model.Usuario;
@@ -54,6 +56,22 @@ public class UsuarioService {
             throw new VerificacionFallidaException();
         }
         u.setClaveHash(encoder.encode(req.nuevaClave()));
+        return UsuarioResponse.desde(repo.save(u));
+    }
+
+    // Cambio de rol en vivo: solo un usuario DIRECTIVA puede hacerlo
+    public UsuarioResponse cambiarRol(Long id, CambiarRolRequest req) {
+        Usuario solicitante = repo.findById(req.solicitanteId())
+                .orElseThrow(() -> new PermisoDenegadoException("El solicitante no existe"));
+        if (!solicitante.getRol().puedeGestionarRoles()) {
+            throw new PermisoDenegadoException("Solo la directiva puede cambiar roles");
+        }
+        Usuario u = obtener(id);
+        boolean pierdeDirectiva = u.getRol() == RolUsuario.DIRECTIVA && req.rol() != RolUsuario.DIRECTIVA;
+        if (pierdeDirectiva && repo.countByRol(RolUsuario.DIRECTIVA) <= 1) {
+            throw new UltimaDirectivaException();
+        }
+        u.setRol(req.rol());
         return UsuarioResponse.desde(repo.save(u));
     }
 
