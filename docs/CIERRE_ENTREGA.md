@@ -15,6 +15,21 @@ casos nuevos de Kotest/MockK. El commit exacto de cada APK se conserva en
 | Docente | Llave JKS existente y procedimiento privado preparado | Acordar el canal y recibir confirmación expresa para equipo de cuatro |
 | AVA individual | Código y APK pueden reunirse en paquetes locales | Cada integrante activa y realiza su propia entrega antes del plazo |
 
+## Cierre de la evaluación final (EFT)
+
+Actualizado el 16 de diciembre de 2026.
+
+| Requisito de la pauta | Estado comprobado | Qué falta |
+|---|---|---|
+| 4 roles con privilegios distintos | Backend (`feature/backend-roles-recuperacion`), Room y interfaz implementados; ver tabla de roles del README | Integrar la rama del backend a `main` |
+| Recuperación de contraseña | Endpoint, repositorio, ViewModel y pantalla implementados y probados | Probar el flujo completo contra el backend real en el teléfono |
+| Modificación de perfil | Pantalla, ViewModel, repositorio y `PUT /api/usuarios/{id}` conectados | Igual que arriba |
+| Personalización visual | Nombre, logo e ícono en `main` | Capturas actualizadas en `docs/capturas/` |
+| POO y excepciones | Documentado en el README con los archivos donde se aplica | Nada |
+| Cobertura de 80 % o más | Android 99,64 %, ms-alertas 96,15 %, ms-usuarios 100 % (148 + 27 + 35 pruebas, sin fallos) | Repetir la medición con todo integrado en `main` |
+| APK release | Compila desde `main` con lint sin errores y firma verificada con apksigner usando la llave de depuración | Generarla con la llave JKS del equipo (`Preparar-Entrega.ps1`) y probarla en un teléfono físico |
+| Trello y AVA | Sin cambios desde la entrega anterior | Nuevas tarjetas del EFT y subida grupal más el formulario individual de cada integrante |
+
 ## Tablero real de cierre
 
 Crear tres listas: **Por hacer**, **En curso** y **Finalizado**. Usar las personas
