@@ -25,8 +25,13 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Fallo la verificacion del backend.' }
     } finally { Pop-Location }
     $apk = Join-Path $raiz 'app/build/outputs/apk/release/app-release.apk'
-    $verificacion = & $apksigner verify --verbose --print-certs $apk 2>&1
-    if ($LASTEXITCODE -ne 0) { throw 'Firma APK no valida.' }
+    # apksigner escribe avisos de Java por stderr; con 'Stop' PowerShell 5 los trata como error aunque la firma sea valida.
+    $previo = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $verificacion = & $apksigner verify --verbose --print-certs $apk 2>&1 | ForEach-Object { "$_" }
+    $codigoFirma = $LASTEXITCODE
+    $ErrorActionPreference = $previo
+    if ($codigoFirma -ne 0) { throw 'Firma APK no valida.' }
     $verificacion | Set-Content -Encoding UTF8 (Join-Path $salida 'firma-apk.txt')
     Copy-Item -LiteralPath $apk -Destination (Join-Path $salida 'AlarmaComunitariaZaror-release.apk') -Force
     $hash = (Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash.ToLowerInvariant()
