@@ -40,7 +40,7 @@ try {
     $hash = (Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  AlarmaComunitariaZaror-release.apk" | Set-Content -Encoding ascii (Join-Path $salida 'SHA256SUMS.txt')
     $commit = (& git rev-parse HEAD).Trim()
-    @("Commit: $commit", "Backend host: $BackendHost", "Generado: $([DateTimeOffset]::Now.ToString('o'))", 'Instalacion y prueba manual en dispositivo: pendiente de registrar.') |
+    @("Commit: $commit", "Backend host: $BackendHost", "Generado: $([DateTimeOffset]::Now.ToString('o'))", 'Instalacion y prueba manual en dispositivo: ver docs/EVIDENCIA_ENTREGA.md.') |
         Set-Content -Encoding UTF8 (Join-Path $salida 'compilacion.txt')
     foreach ($modulo in @('app', 'backend/ms-alertas', 'backend/ms-usuarios')) {
         $destino = Join-Path $salida ($modulo.Replace('/', '-'))
