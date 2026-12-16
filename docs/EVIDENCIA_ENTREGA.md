@@ -111,10 +111,22 @@ credenciales de firma. Los reportes y pruebas no sustituyen la defensa individua
   `ExposedDropdownMenuBox` y `menuAnchor` de Material 3; el selector anterior
   no abría la lista durante el recorrido instalado.
 
+## Prueba en teléfonos físicos (16 de diciembre de 2026)
+
+| Teléfono | Android | Resultado registrado |
+|---|---|---|
+| motorola edge 60 | 17 (API 37) | La app se instala y abre con la APK firmada. Se ve la sesión iniciada, el panel con el clima de Open-Meteo, el historial con una alerta con foto y la pantalla de vecinos. Capturas: [panel](capturas/telefono-panel.jpg), [historial](capturas/telefono-historial.jpg) y [vecinos](capturas/telefono-vecinos.jpg). En esa prueba la alerta quedó «pendiente de envío»: el teléfono compartía su propia red y no llegaba al computador con los servicios. |
+| vivo Y53 | Por registrar | El equipo informa que la app conectó con los microservicios usando la APK compilada con la IP `10.134.35.253`. El detalle del recorrido está por completar. |
+
+Con la red de esa prueba, el teléfono llegó a los puertos 8081 y 8082 del
+computador (comprobado por USB con `adb`), pero la app no sincronizó. En SDK 37
+la app necesita el permiso de red local (`ACCESS_LOCAL_NETWORK`, ver arriba);
+si no se concede, la alerta queda solo en Room hasta recuperar la conexión.
+
 ## Pendiente en el teléfono de demostración
 
-No había un teléfono físico conectado. Antes de la defensa se debe registrar
-su modelo y versión Android, instalar esta misma APK y repetir el recorrido.
+Falta registrar el recorrido completo en el teléfono de la defensa: instalar
+esta misma APK y repetirlo con la red de la sala.
 Comprobar especialmente cámara/foto, ubicación aproximada y precisa,
 notificaciones concedidas y denegadas, audio/volumen, permisos, tamaño de texto
 y conectividad con ambos servicios desde la red de la sala.

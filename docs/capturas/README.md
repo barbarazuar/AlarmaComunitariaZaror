@@ -9,6 +9,13 @@ La cuenta y la alerta utilizadas para comprobar los cambios son ficticias.
 - [Edición guardada](main-edicion-guardada.png): el nuevo texto se contrastó con GET del backend.
 - [Confirmación de eliminación](main-confirmacion-eliminar.png): permite cancelar antes de borrar.
 
-No son capturas de Trello ni pruebas de teléfono físico. El tablero real y sus
-capturas siguen pendientes de conexión de la cuenta. No se han sustituido por
-una imagen simulada ni por evidencia de otro proyecto.
+Capturas del 16 de diciembre de 2026 en un **teléfono físico** (motorola edge 60,
+Android 17/API 37), con la release firmada:
+
+- [Panel de alarma](telefono-panel.jpg): sesión iniciada, clima, tipo de emergencia, descripción y foto.
+- [Historial](telefono-historial.jpg): alerta con foto, en estado «pendiente de envío» en esa prueba.
+- [Vecinos](telefono-vecinos.jpg): pestaña de contactos del sector (datos ficticios).
+
+No son capturas de Trello. El tablero real y sus capturas siguen pendientes de
+conexión de la cuenta. No se han sustituido por una imagen simulada ni por
+evidencia de otro proyecto.
