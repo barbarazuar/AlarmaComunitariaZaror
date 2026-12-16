@@ -143,7 +143,10 @@ Pantallas Compose -> ViewModel -> RepositorioAlarma
                                     H2      H2
 ```
 
-- Login y registro validados; sesión del cliente en memoria.
+- Login y registro validados; sesión del cliente en memoria. Al registrarse se elige el tipo de cuenta (Vecino u Observador).
+- Cuatro roles con privilegios distintos (ver tabla más abajo); la interfaz muestra la insignia del rol y oculta las acciones que no corresponden.
+- Edición del perfil (nombre y dirección) y recuperación de contraseña verificando la dirección registrada.
+- Marca propia: nombre oficial en la barra superior, logo del equipo en la interfaz e ícono de la app.
 - Panel con selector de emergencia, descripción opcional, confirmación y bloqueo de guardados repetidos.
 - Cámara y ubicación opcionales; sonido y notificación local después de guardar correctamente.
 - Historial reactivo, refresco, marcar atendida y eliminar.
@@ -152,12 +155,36 @@ Pantallas Compose -> ViewModel -> RepositorioAlarma
 
 `AuthViewModel` y `AlarmaViewModel` reciben el contrato `RepositorioAlarma`. Sus fábricas conectan la implementación real con Android; las pruebas sustituyen el repositorio sin abrir Room ni usar internet.
 
+### Roles y privilegios
+
+Los define `RolUsuario` (Android y ms-usuarios). El servidor es quien decide el rol; la app lo guarda en Room (versión 3 de la base) para usarlo sin conexión.
+
+| Rol | Activa alarmas | Edita o elimina | Marca atendida | Gestiona roles |
+|---|:---:|---|:---:|:---:|
+| VECINO | Sí | Solo sus alertas | No | No |
+| DELEGADO | Sí | Solo sus alertas | Sí | No |
+| DIRECTIVA | Sí | Cualquier alerta | Sí | Sí |
+| OBSERVADOR | No | No (solo lectura) | No | No |
+
+Al registrarse solo se puede elegir VECINO u OBSERVADOR. DELEGADO y DIRECTIVA los asigna una DIRECTIVA con `PATCH /api/usuarios/{id}/rol`; el servidor rechaza con 403 a quien no lo sea y con 409 un cambio que deje al sector sin directiva. El backend precarga una cuenta de demostración por rol (clave `zaror123`): `vecino@`, `delegado@`, `directiva@` y `observador@zaror.cl`.
+
+### Programación orientada a objetos (IE1.3.1)
+
+| Concepto | Dónde se aplica |
+|---|---|
+| Clases y encapsulación | Entidad `Usuario` y `Alerta` (Room), `AuthViewModel` y `AlarmaViewModel` con estado privado `_estado` y público de solo lectura |
+| Herencia | `Screen` (clase sellada con un objeto por pantalla); en el backend, las excepciones propias extienden `RuntimeException` |
+| Polimorfismo | Cada constante de `RolUsuario` sobrescribe `resumenPrivilegios()`; `RepositorioAlarma` tiene la implementación real (`AlarmaRepository`) y un doble en las pruebas (`FakeRepositorio`) |
+| Jerarquías selladas | `ResultadoRemoto` (Exito, ErrorHttp, SinConexion) y `ResultadoAuth`: `when` exhaustivo, sin casos olvidados |
+| Manejo de errores | Backend: `ManejadorErrores` convierte cada excepción en su código HTTP (404, 409, 401, 403, 400). App: los errores de red se convierten en `ResultadoRemoto`, sin excepciones hacia la interfaz |
+
 ### Reglas de datos y alcance
 
 - El historial siempre se lee de Room. Crear una alerta primero guarda localmente y luego intenta POST al servidor.
 - Sin respuesta correcta del POST, queda pendiente con `remoteId = null`; se reintenta al abrir o refrescar el historial.
 - Después de enviar pendientes se descarga la lista remota y se conserva la foto local de registros existentes. Si el servidor tiene la foto de una alerta que el teléfono no tiene, la descarga.
 - Cambiar estado, editar o eliminar registros ya enviados requiere respuesta remota correcta. DELETE 404 permite limpiar una copia que el servidor ya no tiene.
+- Editar el perfil de una cuenta ya sincronizada y recuperar la contraseña requieren conexión. Cambiar el rol de otro vecino también: lo valida el servidor.
 - Registro y login usan ms-usuarios. Ante falta de conexión se usa el respaldo local; un error HTTP de credenciales no se convierte en login offline.
 - Una cuenta creada offline no se registra automáticamente después en el servidor.
 - La foto de una alerta se guarda en el teléfono y, cuando la alerta ya está en el servidor, se sube con `PUT /api/alertas/{id}/foto` (JPEG reducido a 1280 px). Si la subida falla, se reintenta al refrescar el historial. Otro teléfono la descarga con `GET /api/alertas/{id}/foto`. El servidor guarda la imagen en su base H2 (máximo 2 MB) y la elimina junto con la alerta.
@@ -168,7 +195,7 @@ Pantallas Compose -> ViewModel -> RepositorioAlarma
 
 | Servicio | Operaciones |
 |---|---|
-| Usuarios | POST `/api/usuarios/registro`, POST `/api/usuarios/login`, GET lista e individual, PUT y DELETE por id |
+| Usuarios | POST `/api/usuarios/registro`, POST `/api/usuarios/login`, POST `/api/usuarios/recuperar-clave`, GET lista e individual, PUT y DELETE por id, PATCH `/api/usuarios/{id}/rol` |
 | Alertas | GET lista e individual, POST, PUT y DELETE por id, PATCH `/api/alertas/{id}/estado`, PUT y GET `/api/alertas/{id}/foto` |
 | Externo | GET `https://api.open-meteo.com/v1/forecast` con latitude, longitude y current |
 
@@ -186,9 +213,9 @@ El contrato completo y códigos de respuesta están en [backend/README.md](backe
 
 | Módulo | Pruebas correctas | Cobertura de líneas de lógica |
 |---|---:|---:|
-| Android | 100 | 99,54 % |
+| Android | 148 | 99,64 % |
 | ms-alertas | 27 | 96,15 % |
-| ms-usuarios | 13 | 100 % |
+| ms-usuarios | 35 | 100 % |
 
 Los tres módulos superan el umbral del 80 %. El alcance, las exclusiones y las rutas de reportes están en [docs/PRUEBAS.md](docs/PRUEBAS.md). Los porcentajes no incluyen toda la UI ni reemplazan la prueba en un dispositivo.
 
@@ -202,6 +229,7 @@ Los tres módulos superan el umbral del 80 %. El alcance, las exclusiones y las 
 | Lógica y validaciones | JUnit | Validadores, navegación, conversión de códigos del clima | Nada |
 | Interfaz | Compose UI Test (`androidTest`) | `HistorialScreenTest`: lista vacía, tarjetas, marcar atendida y confirmación al eliminar | Los callbacks de la pantalla |
 | Backend | JUnit, Mockito, `@WebMvcTest`, `@DataJpaTest` | Servicios, controladores y repositorios | Repositorio JPA en los tests de servicio |
+| Perfil, clave y roles | JUnit + MockWebServer, `FakeRepositorio` | `AlarmaRepositoryRolesTest`, `AuthViewModelPerfilClaveTest`, `AlarmaViewModelRolesTest`, `RolUsuarioTest` y las pruebas de `UsuarioService`/`UsuarioController` | El servidor HTTP y el repositorio |
 
 Las pruebas unitarias se ejecutan con JUnit Platform; el motor vintage mantiene las pruebas escritas en JUnit 4. Para correr las de interfaz hay que tener un emulador o teléfono:
 
@@ -257,6 +285,15 @@ Tablero con las listas **Por hacer**, **En curso** y **Finalizado**. Tarjetas po
 | 2 | Proyecto Spring Boot, entidades y persistencia, CRUD de alertas, gestión de usuarios, pruebas del backend |
 | 3 | Configurar Retrofit, conectar repositorio con microservicios, errores y datos locales, API externa, pruebas del repositorio |
 | 4 | Medición de cobertura, pruebas de ViewModel y repositorio, versión release, README, firma y entrega |
+
+Trabajo de la evaluación final (EFT), con sus commits en GitHub:
+
+| Persona | Entrega EFT | Commits | Rama |
+|---|---|---:|---|
+| 1 Cristóbal Conejeros | Marca y logo, pantalla de perfil, recuperación de clave, interfaz por rol | 5 | `feature/eft-ui-cristobal` |
+| 2 José Valderrama | 4 roles, `recuperar-clave`, `PATCH /rol`, pruebas del backend | 4 | `feature/backend-roles-recuperacion` |
+| 3 Bárbara Zúñiga | Rol en Room, perfil, clave y roles en repositorio y ViewModels | 4 | `feature/eft-integracion-persona3` |
+| 4 Rodrigo Vidal | Verificación de POO, cobertura, documentación y entrega | ver rama | `feature/eft-calidad-cierre-persona4` |
 
 Enlace del tablero: https://trello.com/b/amQh4xii
 
