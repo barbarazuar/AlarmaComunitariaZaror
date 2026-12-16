@@ -27,7 +27,7 @@ Los aportes de cada integrante se ven en el historial de commits de GitHub y en 
 
 ## Clonar y ejecutar en cualquier PC
 
-El repositorio no contiene llaves ni contraseñas. Para ejecutarlo en otro computador solo se necesita el JDK y el SDK de Android (ver requisitos). Los microservicios no dependen de Android ni de ninguna llave.
+El repositorio incluye la llave de firma de la entrega (`.private/alarma-zaror-release.jks`), creada solo para este trabajo académico, porque la pauta del EFT la exige. Para ejecutarlo en otro computador solo se necesita el JDK y el SDK de Android (ver requisitos). Los microservicios no dependen de Android ni de ninguna llave.
 
 ```powershell
 git clone https://github.com/barbarazuar/AlarmaComunitariaZaror.git
@@ -248,9 +248,22 @@ Generar una llave nueva solo si el proyecto no tiene una llave de entrega existe
 .\scripts\Preparar-Entrega.ps1 -BackendHost 10.0.2.2
 ```
 
-La llave y sus credenciales se conservan en `.private/` con acceso restringido y quedan excluidas de Git. También se admiten variables de entorno `ZAROR_STORE_FILE`, `ZAROR_STORE_PASSWORD`, `ZAROR_KEY_ALIAS` y `ZAROR_KEY_PASSWORD`. Sin llave configurada, la compilación release no falla: se firma con la llave de depuración de Android y muestra un aviso, de modo que cualquiera pueda generar una APK instalable. Esa APK sirve para pruebas; la entrega oficial se genera con la llave privada. La tarea `validarFirmaRelease` exige la llave de forma explícita.
+La llave y sus credenciales están en `.private/` y, a petición de la pauta del EFT, **se versionan en este repositorio**. Es una llave creada solo para este trabajo: no usarla para publicar otras aplicaciones. También se admiten variables de entorno `ZAROR_STORE_FILE`, `ZAROR_STORE_PASSWORD`, `ZAROR_KEY_ALIAS` y `ZAROR_KEY_PASSWORD`. Sin llave configurada, la compilación release no falla: se firma con la llave de depuración de Android y muestra un aviso, de modo que cualquiera pueda generar una APK instalable. Esa APK sirve para pruebas; la entrega oficial se genera con la llave privada. La tarea `validarFirmaRelease` exige la llave de forma explícita.
 
-`Preparar-Entrega.ps1` ejecuta pruebas y cobertura, lint, build release, verificación con apksigner y exporta a `dist/entrega/` la APK, huella SHA-256 y reportes. Release desactiva el registro HTTP de OkHttp. Leer [firma y entrega segura](docs/FIRMA_Y_ENTREGA.md) antes de entregar la llave al docente.
+`Preparar-Entrega.ps1` ejecuta pruebas y cobertura, lint, build release, verificación con apksigner y exporta a `dist/entrega/` la APK, huella SHA-256 y reportes. Release desactiva el registro HTTP de OkHttp. Leer [firma y entrega](docs/FIRMA_Y_ENTREGA.md) para el detalle.
+
+### APK firmado y ubicación del .jks (entrega EFT)
+
+| Qué | Dónde |
+|---|---|
+| APK firmado | `dist/entrega/AlarmaComunitariaZaror-release.apk` |
+| Huella SHA-256 de la APK | `dist/entrega/SHA256SUMS.txt` |
+| Verificación de la firma (`apksigner`) | `dist/entrega/firma-apk.txt` |
+| Llave de firma (.jks) | `.private/alarma-zaror-release.jks` (alias `zaror-release`) |
+| Credenciales de la llave | `.private/signing.properties` |
+| Configuración de firma en el build | `app/build.gradle.kts` (bloque `signingConfigs`, que lee `.private/signing.properties`) |
+
+La APK de `dist/entrega/` apunta al host indicado en `dist/entrega/compilacion.txt`. Para otro computador (por ejemplo el de la defensa) se recompila con `.\scripts\Preparar-Entrega.ps1 -BackendHost IP_DEL_PC`.
 
 ## Recorrido para la demostración
 

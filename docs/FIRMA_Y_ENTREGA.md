@@ -44,8 +44,11 @@ terminales compartidos ni capturas. Sin llave configurada, la release se firma c
 que cualquiera pueda compilarla; la entrega oficial exige la llave privada, y
 `validarFirmaRelease` falla si faltan los cuatro datos o el almacén.
 
-`.private/`, `dist/`, las JKS y otros almacenes de claves están excluidos de Git.
-Conservar una copia privada de respaldo de la llave y sus credenciales: las
+Por exigencia de la pauta del EFT (APK firmado y `.jks` en el repositorio),
+`.private/` y los archivos de entrega de `dist/entrega/` (APK, huella, firma y
+datos de compilación) **sí se versionan**. La llave es exclusiva de este trabajo
+académico. Siguen excluidos de Git otros almacenes (`*.keystore`, `*.p12`) y el
+resto de `dist/`. Conservar una copia privada de respaldo de la llave y sus credenciales: las
 actualizaciones de una instalación deben conservar una firma compatible.
 
 ## Qué ejecuta el script de entrega
@@ -85,14 +88,12 @@ incluyendo permisos, cámara, ubicación, notificación y funcionamiento sin con
 
 ## Entrega de la llave al docente
 
-La pauta solicita la llave. Acordar con el docente un canal privado autorizado
-para la JKS y entregar alias y contraseñas por un canal separado. Confirmar la
-recepción y conservar el respaldo propio. No incluir secretos en commits, README,
-capturas, APK ni un paquete público de entrega.
-
-La carpeta `dist/entrega/` no contiene la JKS ni `signing.properties`. Revisar
-el contenido antes de compartir cualquier ZIP. El procedimiento está preparado;
-el canal concreto y la recepción por el docente todavía deben acordarse.
+La pauta pide dejar el APK firmado y el `.jks` en el repositorio, junto con su
+configuración. Por eso la llave (`.private/alarma-zaror-release.jks`) y
+`.private/signing.properties` están en GitHub. Como el repositorio es público,
+esta llave solo se usa para este trabajo: no firmar con ella ninguna otra
+aplicación. Si se necesitara una llave real de publicación, debe generarse otra
+y mantenerse privada.
 
 Referencias oficiales: [firma de aplicaciones](https://developer.android.com/studio/publish/app-signing),
 [compilación desde terminal](https://developer.android.com/build/building-cmdline)

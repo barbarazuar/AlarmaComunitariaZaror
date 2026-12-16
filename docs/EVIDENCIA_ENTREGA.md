@@ -58,8 +58,8 @@ SHA-256 del certificado:
 ```
 
 Los artefactos locales, metadatos, reportes y salida de firma están en
-`dist/entrega/`, excluido de Git. Las credenciales y la llave se conservan en
-`.private/`; no forman parte de la documentación pública.
+`dist/entrega/`. La APK, su huella y la verificación de firma se versionan; la llave
+y sus credenciales están en `.private/`, también versionada por exigencia de la pauta.
 
 ## Verificación automática
 
@@ -123,4 +123,4 @@ La IP incorporada debe seguir siendo la de la computadora del backend. Si cambia
 recompilar con el host correcto siguiendo [firma y entrega](FIRMA_Y_ENTREGA.md).
 Sin servicios accesibles se conserva el respaldo local con las limitaciones
 descritas en el README. El canal privado de entrega de la JKS y sus credenciales
-todavía debe acordarse con el docente; no se ha enviado la llave.
+queda en el repositorio, como pide la pauta del EFT.
