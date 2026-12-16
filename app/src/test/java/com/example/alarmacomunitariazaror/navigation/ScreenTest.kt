@@ -10,6 +10,7 @@ class ScreenTest {
         Screen.Login,
         Screen.Registro,
         Screen.Panel,
+        Screen.Perfil,
         Screen.Historial,
         Screen.Vecinos
     )
@@ -26,6 +27,7 @@ class ScreenTest {
         assertEquals("login", Screen.Login.route)
         assertEquals("registro", Screen.Registro.route)
         assertEquals("panel", Screen.Panel.route)
+        assertEquals("perfil", Screen.Perfil.route)
         assertEquals("historial", Screen.Historial.route)
         assertEquals("vecinos", Screen.Vecinos.route)
     }

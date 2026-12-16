@@ -16,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -24,6 +27,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.alarmacomunitariazaror.ui.screens.HistorialScreen
 import com.example.alarmacomunitariazaror.ui.screens.LoginScreen
+import com.example.alarmacomunitariazaror.ui.screens.PerfilScreen
 import com.example.alarmacomunitariazaror.ui.screens.RegistroScreen
 import com.example.alarmacomunitariazaror.ui.screens.VecinosScreen
 import com.example.alarmacomunitariazaror.ui.components.PermisoRedLocal
@@ -74,8 +78,15 @@ fun AppNavigation() {
                 PanelRoute(
                     authViewModel = authViewModel,
                     alarmaViewModel = alarmaViewModel,
-                    onIrAHistorial = { navController.navigate(Screen.Historial.route) },
-                    onIrAVecinos = { navController.navigate(Screen.Vecinos.route) },
+                    onIrAHistorial = {
+                        navController.navigate(Screen.Historial.route) { launchSingleTop = true }
+                    },
+                    onIrAVecinos = {
+                        navController.navigate(Screen.Vecinos.route) { launchSingleTop = true }
+                    },
+                    onIrAPerfil = {
+                        navController.navigate(Screen.Perfil.route) { launchSingleTop = true }
+                    },
                     onCerrarSesion = {
                         navController.navigate(Screen.Login.route) {
                             popUpTo(navController.graph.id) { inclusive = true }
@@ -83,6 +94,26 @@ fun AppNavigation() {
                         }
                     }
                 )
+            }
+
+            composable(Screen.Perfil.route) {
+                val usuario by authViewModel.usuario.collectAsState()
+                var mensajePerfil by remember { mutableStateOf<String?>(null) }
+                PantallaSecundaria(
+                    titulo = Screen.Perfil.titulo,
+                    onVolver = { navController.popBackStack() }
+                ) {
+                    PerfilScreen(
+                        nombreInicial = usuario?.nombre ?: "Vecino demo",
+                        correo = usuario?.correo ?: "vecino@zaror.cl",
+                        direccionInicial = usuario?.direccion ?: "Población Zaror",
+                        mensajeExito = mensajePerfil,
+                        onGuardar = { _, _ ->
+                            // Persona 3 conectará aquí PUT /api/usuarios/{id} desde AuthViewModel
+                            mensajePerfil = "Datos validados listos para sincronizar con el perfil"
+                        }
+                    )
+                }
             }
 
             composable(Screen.Historial.route) {

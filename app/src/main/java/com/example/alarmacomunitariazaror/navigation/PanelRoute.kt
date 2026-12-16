@@ -12,14 +12,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +47,7 @@ fun PanelRoute(
     alarmaViewModel: AlarmaViewModel,
     onIrAHistorial: () -> Unit,
     onIrAVecinos: () -> Unit,
+    onIrAPerfil: () -> Unit = {},
     onCerrarSesion: () -> Unit
 ) {
     val context = LocalContext.current
@@ -150,9 +152,12 @@ fun PanelRoute(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
+            TopAppBar(
                 title = { Text("Alarma Zaror") },
                 actions = {
+                    IconButton(onClick = onIrAPerfil) {
+                        Icon(Icons.Filled.Person, contentDescription = "Mi perfil")
+                    }
                     IconButton(onClick = onIrAHistorial) {
                         Icon(Icons.Filled.History, contentDescription = "Abrir historial")
                     }
