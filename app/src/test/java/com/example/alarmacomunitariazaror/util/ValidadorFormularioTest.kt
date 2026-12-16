@@ -92,4 +92,19 @@ class ValidadorFormularioTest {
         )
         assertNull(ValidadorFormulario.direccion("Av. Lo Errázuriz 1020"))
     }
+
+    @Test
+    fun `campos obligatorios rechazan cadenas vacias en perfil y recuperacion`() {
+        assertEquals("El nombre es obligatorio", ValidadorFormulario.nombre("  "))
+        assertEquals("La dirección es obligatoria", ValidadorFormulario.direccion(""))
+        assertEquals("El correo es obligatorio", ValidadorFormulario.correo(" "))
+        assertEquals("La contraseña es obligatoria", ValidadorFormulario.clave(""))
+        assertEquals("Repite la contraseña", ValidadorFormulario.confirmarClave("segura123", ""))
+    }
+
+    @Test
+    fun `descripcion de edicion rechaza mas de 280 caracteres`() {
+        val error = ValidadorFormulario.descripcionEdicion("x".repeat(281))
+        assertEquals("Máximo 280 caracteres (llevas 281)", error)
+    }
 }
