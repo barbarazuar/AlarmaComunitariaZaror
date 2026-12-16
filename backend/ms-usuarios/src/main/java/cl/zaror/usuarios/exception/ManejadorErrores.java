@@ -29,6 +29,11 @@ public class ManejadorErrores {
         return responder(HttpStatus.UNAUTHORIZED, e.getMessage(), Map.of());
     }
 
+    @ExceptionHandler(VerificacionFallidaException.class)
+    public ResponseEntity<ErrorResponse> verificacion(VerificacionFallidaException e) {
+        return responder(HttpStatus.UNAUTHORIZED, e.getMessage(), Map.of());
+    }
+
     @ExceptionHandler(PermisoDenegadoException.class)
     public ResponseEntity<ErrorResponse> permiso(PermisoDenegadoException e) {
         return responder(HttpStatus.FORBIDDEN, e.getMessage(), Map.of());

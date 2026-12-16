@@ -2,12 +2,14 @@ package cl.zaror.usuarios.service;
 
 import cl.zaror.usuarios.dto.ActualizarUsuarioRequest;
 import cl.zaror.usuarios.dto.LoginRequest;
+import cl.zaror.usuarios.dto.RecuperarClaveRequest;
 import cl.zaror.usuarios.dto.RegistroRequest;
 import cl.zaror.usuarios.dto.UsuarioResponse;
 import cl.zaror.usuarios.exception.CorreoDuplicadoException;
 import cl.zaror.usuarios.exception.CredencialesInvalidasException;
 import cl.zaror.usuarios.exception.PermisoDenegadoException;
 import cl.zaror.usuarios.exception.RecursoNoEncontradoException;
+import cl.zaror.usuarios.exception.VerificacionFallidaException;
 import cl.zaror.usuarios.model.RolUsuario;
 import cl.zaror.usuarios.model.Usuario;
 import cl.zaror.usuarios.repository.UsuarioRepository;
@@ -41,6 +43,23 @@ public class UsuarioService {
         }
         Usuario nuevo = new Usuario(req.nombre().trim(), correo, encoder.encode(req.clave()), req.direccion().trim(), rol);
         return UsuarioResponse.desde(repo.save(nuevo));
+    }
+
+    // Recuperacion de clave: el correo identifica la cuenta y la direccion registrada la verifica.
+    // La nueva clave se guarda hasheada con BCrypt, igual que en el registro.
+    public UsuarioResponse recuperarClave(RecuperarClaveRequest req) {
+        Usuario u = repo.findByCorreoIgnoreCase(req.correo().trim())
+                .orElseThrow(VerificacionFallidaException::new);
+        if (!normalizar(u.getDireccion()).equals(normalizar(req.direccion()))) {
+            throw new VerificacionFallidaException();
+        }
+        u.setClaveHash(encoder.encode(req.nuevaClave()));
+        return UsuarioResponse.desde(repo.save(u));
+    }
+
+    // "Los Jazmines  425" y "los jazmines 425" cuentan como la misma direccion
+    private String normalizar(String texto) {
+        return texto.trim().replaceAll("\\s+", " ").toLowerCase();
     }
 
     public UsuarioResponse login(LoginRequest req) {
