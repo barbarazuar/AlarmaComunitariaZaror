@@ -1,6 +1,7 @@
 package cl.zaror.usuarios.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 
 // @Entity = esta clase es una tabla en la base de datos
 @Entity
@@ -23,15 +24,27 @@ public class Usuario {
     @Column(nullable = false, length = 150)
     private String direccion;
 
+    // Se guarda el nombre del rol ("VECINO", "DIRECTIVA"...), no su posicion.
+    // @ColumnDefault: si la BD ya tenia usuarios, quedan como VECINO al agregar la columna.
+    @Enumerated(EnumType.STRING)
+    @ColumnDefault("'VECINO'")
+    @Column(nullable = false, length = 20)
+    private RolUsuario rol = RolUsuario.VECINO;
+
     // JPA necesita un constructor vacio
     public Usuario() {
     }
 
     public Usuario(String nombre, String correo, String claveHash, String direccion) {
+        this(nombre, correo, claveHash, direccion, RolUsuario.VECINO);
+    }
+
+    public Usuario(String nombre, String correo, String claveHash, String direccion, RolUsuario rol) {
         this.nombre = nombre;
         this.correo = correo;
         this.claveHash = claveHash;
         this.direccion = direccion;
+        this.rol = rol;
     }
 
     public Long getId() { return id; }
@@ -44,4 +57,6 @@ public class Usuario {
     public void setClaveHash(String claveHash) { this.claveHash = claveHash; }
     public String getDireccion() { return direccion; }
     public void setDireccion(String direccion) { this.direccion = direccion; }
+    public RolUsuario getRol() { return rol; }
+    public void setRol(RolUsuario rol) { this.rol = rol; }
 }

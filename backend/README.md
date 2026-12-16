@@ -66,11 +66,13 @@ Flujo de una petición: `Controller -> Service -> Repository -> H2`, y la respue
 
 | Método | Ruta | Body | Respuesta |
 |---|---|---|---|
-| POST | `/api/usuarios/registro` | `RegistroRequest` | 201 `UsuarioResponse` / 400 / 409 correo repetido |
+| POST | `/api/usuarios/registro` | `RegistroRequest` (`rol` opcional) | 201 `UsuarioResponse` / 400 / 403 rol no permitido / 409 correo repetido |
 | POST | `/api/usuarios/login` | `LoginRequest` | 200 `UsuarioResponse` / 401 |
+| POST | `/api/usuarios/recuperar-clave` | `{correo, direccion, nuevaClave}` | 200 `UsuarioResponse` / 400 / 401 datos no coinciden |
 | GET | `/api/usuarios` | | 200 lista |
 | GET | `/api/usuarios/{id}` | | 200 / 404 |
 | PUT | `/api/usuarios/{id}` | `{nombre, direccion}` | 200 / 400 / 404 |
+| PATCH | `/api/usuarios/{id}/rol` | `{rol, solicitanteId}` | 200 / 400 / 403 no es DIRECTIVA / 404 / 409 última DIRECTIVA |
 | DELETE | `/api/usuarios/{id}` | | 204 / 404 |
 
 ```json
@@ -78,13 +80,32 @@ Flujo de una petición: `Controller -> Service -> Repository -> H2`, y la respue
 { "nombre": "Ana Demo", "correo": "ana@demo.cl", "clave": "secreta1", "direccion": "Los Jazmines 425" }
 
 // Respuesta 201 (nunca devuelve la clave)
-{ "id": 1, "nombre": "Ana Demo", "correo": "ana@demo.cl", "direccion": "Los Jazmines 425" }
+{ "id": 1, "nombre": "Ana Demo", "correo": "ana@demo.cl", "direccion": "Los Jazmines 425", "rol": "VECINO" }
 
 // POST /api/usuarios/login
 { "correo": "ana@demo.cl", "clave": "secreta1" }
+
+// POST /api/usuarios/recuperar-clave (la dirección registrada sirve de verificación)
+{ "correo": "ana@demo.cl", "direccion": "Los Jazmines 425", "nuevaClave": "nueva123" }
+
+// PATCH /api/usuarios/1/rol (solicitanteId = usuario conectado, debe ser DIRECTIVA)
+{ "rol": "DELEGADO", "solicitanteId": 3 }
 ```
 
 La clave se guarda con **BCrypt**, nunca en texto plano. El correo se guarda en minúsculas y no se puede repetir.
+
+### Roles de usuario
+
+| Rol | Privilegios |
+|---|---|
+| `VECINO` | Activa alarmas, ve el historial, edita/elimina sus propias alertas |
+| `DELEGADO` | Todo lo de Vecino + marca alertas como atendidas |
+| `DIRECTIVA` | Administra la junta: cambia roles de vecinos y gestiona cualquier alerta |
+| `OBSERVADOR` | Solo lectura: consulta alertas, clima y vecinos |
+
+Al registrarse solo se puede elegir `VECINO` (por defecto) u `OBSERVADOR`; `DELEGADO` y `DIRECTIVA` los asigna la directiva. La junta nunca puede quedar sin al menos una `DIRECTIVA`.
+
+Usuarios demo (se crean al iniciar, clave `zaror123`): `vecino@zaror.cl`, `delegado@zaror.cl`, `directiva@zaror.cl`, `observador@zaror.cl`.
 
 ## Endpoints de ms-alertas (8082)
 
