@@ -2,11 +2,17 @@ package cl.zaror.usuarios.service;
 
 import cl.zaror.usuarios.dto.LoginRequest;
 import cl.zaror.usuarios.dto.ActualizarUsuarioRequest;
+import cl.zaror.usuarios.dto.CambiarRolRequest;
+import cl.zaror.usuarios.dto.RecuperarClaveRequest;
 import cl.zaror.usuarios.dto.RegistroRequest;
 import cl.zaror.usuarios.dto.UsuarioResponse;
 import cl.zaror.usuarios.exception.CorreoDuplicadoException;
 import cl.zaror.usuarios.exception.CredencialesInvalidasException;
+import cl.zaror.usuarios.exception.PermisoDenegadoException;
 import cl.zaror.usuarios.exception.RecursoNoEncontradoException;
+import cl.zaror.usuarios.exception.UltimaDirectivaException;
+import cl.zaror.usuarios.exception.VerificacionFallidaException;
+import cl.zaror.usuarios.model.RolUsuario;
 import cl.zaror.usuarios.model.Usuario;
 import cl.zaror.usuarios.repository.UsuarioRepository;
 import org.junit.jupiter.api.Test;
@@ -133,5 +139,171 @@ class UsuarioServiceTest {
     @Test void eliminar_existente_borraSoloEseId() {
         when(repo.existsById(7L)).thenReturn(true);
         service.eliminar(7L); verify(repo).deleteById(7L);
+    }
+
+    // ---------- Roles en el registro ----------
+
+    @Test
+    void registrar_sinRol_quedaComoVecino() {
+        when(repo.existsByCorreoIgnoreCase("ana@zaror.cl")).thenReturn(false);
+        when(encoder.encode("secreta1")).thenReturn("HASH");
+        when(repo.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UsuarioResponse res = service.registrar(
+                new RegistroRequest("Ana", "ana@zaror.cl", "secreta1", "Los Jazmines 425"));
+
+        assertEquals(RolUsuario.VECINO, res.rol());
+    }
+
+    @Test
+    void registrar_comoObservador_guardaEseRol() {
+        when(repo.existsByCorreoIgnoreCase("obs@zaror.cl")).thenReturn(false);
+        when(encoder.encode("secreta1")).thenReturn("HASH");
+        when(repo.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UsuarioResponse res = service.registrar(
+                new RegistroRequest("Obs", "obs@zaror.cl", "secreta1", "Las Acacias 78", RolUsuario.OBSERVADOR));
+
+        assertEquals(RolUsuario.OBSERVADOR, res.rol());
+    }
+
+    @Test
+    void registrar_comoDirectivaODelegado_lanzaPermisoDenegado() {
+        when(repo.existsByCorreoIgnoreCase(any())).thenReturn(false);
+
+        assertThrows(PermisoDenegadoException.class, () -> service.registrar(
+                new RegistroRequest("Ana", "ana@zaror.cl", "secreta1", "Calle 1", RolUsuario.DIRECTIVA)));
+        assertThrows(PermisoDenegadoException.class, () -> service.registrar(
+                new RegistroRequest("Ana", "ana@zaror.cl", "secreta1", "Calle 1", RolUsuario.DELEGADO)));
+        verify(repo, never()).save(any());
+    }
+
+    // ---------- Recuperar clave ----------
+
+    @Test
+    void recuperarClave_datosCorrectos_guardaNuevoHash() {
+        Usuario u = new Usuario("Ana", "ana@zaror.cl", "HASH_VIEJO", "Los Jazmines 425"); u.setId(5L);
+        when(repo.findByCorreoIgnoreCase("ana@zaror.cl")).thenReturn(Optional.of(u));
+        when(encoder.encode("nueva123")).thenReturn("HASH_NUEVO");
+        when(repo.save(u)).thenReturn(u);
+
+        // la direccion se compara sin importar mayusculas ni espacios extra
+        UsuarioResponse res = service.recuperarClave(
+                new RecuperarClaveRequest(" ana@zaror.cl ", "  los jazmines   425 ", "nueva123"));
+
+        assertEquals("HASH_NUEVO", u.getClaveHash()); // nunca la clave en texto plano
+        assertEquals(5L, res.id());
+        verify(repo).save(u);
+    }
+
+    @Test
+    void recuperarClave_direccionIncorrecta_lanzaVerificacionFallida() {
+        Usuario u = new Usuario("Ana", "ana@zaror.cl", "HASH_VIEJO", "Los Jazmines 425");
+        when(repo.findByCorreoIgnoreCase("ana@zaror.cl")).thenReturn(Optional.of(u));
+
+        assertThrows(VerificacionFallidaException.class, () -> service.recuperarClave(
+                new RecuperarClaveRequest("ana@zaror.cl", "Otra calle 1", "nueva123")));
+        assertEquals("HASH_VIEJO", u.getClaveHash());
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    void recuperarClave_correoInexistente_lanzaVerificacionFallida() {
+        when(repo.findByCorreoIgnoreCase("nadie@zaror.cl")).thenReturn(Optional.empty());
+
+        assertThrows(VerificacionFallidaException.class, () -> service.recuperarClave(
+                new RecuperarClaveRequest("nadie@zaror.cl", "Calle 1", "nueva123")));
+        verify(encoder, never()).encode(any());
+    }
+
+    // ---------- Cambiar rol ----------
+
+    private Usuario usuario(long id, RolUsuario rol) {
+        Usuario u = new Usuario("U" + id, "u" + id + "@zaror.cl", "HASH", "Calle " + id, rol);
+        u.setId(id);
+        return u;
+    }
+
+    @Test
+    void cambiarRol_porDirectiva_actualizaRol() {
+        Usuario directiva = usuario(1L, RolUsuario.DIRECTIVA);
+        Usuario vecino = usuario(2L, RolUsuario.VECINO);
+        when(repo.findById(1L)).thenReturn(Optional.of(directiva));
+        when(repo.findById(2L)).thenReturn(Optional.of(vecino));
+        when(repo.save(vecino)).thenReturn(vecino);
+
+        UsuarioResponse res = service.cambiarRol(2L, new CambiarRolRequest(RolUsuario.DELEGADO, 1L));
+
+        assertEquals(RolUsuario.DELEGADO, res.rol());
+        assertEquals(RolUsuario.DELEGADO, vecino.getRol());
+    }
+
+    @Test
+    void cambiarRol_solicitanteNoDirectiva_lanzaPermisoDenegado() {
+        when(repo.findById(2L)).thenReturn(Optional.of(usuario(2L, RolUsuario.DELEGADO)));
+
+        assertThrows(PermisoDenegadoException.class,
+                () -> service.cambiarRol(4L, new CambiarRolRequest(RolUsuario.DIRECTIVA, 2L)));
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    void cambiarRol_solicitanteInexistente_lanzaPermisoDenegado() {
+        when(repo.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(PermisoDenegadoException.class,
+                () -> service.cambiarRol(2L, new CambiarRolRequest(RolUsuario.VECINO, 99L)));
+    }
+
+    @Test
+    void cambiarRol_usuarioInexistente_lanza404() {
+        when(repo.findById(1L)).thenReturn(Optional.of(usuario(1L, RolUsuario.DIRECTIVA)));
+        when(repo.findById(50L)).thenReturn(Optional.empty());
+
+        assertThrows(RecursoNoEncontradoException.class,
+                () -> service.cambiarRol(50L, new CambiarRolRequest(RolUsuario.VECINO, 1L)));
+    }
+
+    @Test
+    void cambiarRol_quitarUltimaDirectiva_lanzaConflicto() {
+        Usuario directiva = usuario(1L, RolUsuario.DIRECTIVA);
+        when(repo.findById(1L)).thenReturn(Optional.of(directiva));
+        when(repo.countByRol(RolUsuario.DIRECTIVA)).thenReturn(1L);
+
+        assertThrows(UltimaDirectivaException.class,
+                () -> service.cambiarRol(1L, new CambiarRolRequest(RolUsuario.VECINO, 1L)));
+        assertEquals(RolUsuario.DIRECTIVA, directiva.getRol());
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    void cambiarRol_quitarDirectivaHabiendoOtra_permiteCambio() {
+        Usuario directiva1 = usuario(1L, RolUsuario.DIRECTIVA);
+        Usuario directiva2 = usuario(2L, RolUsuario.DIRECTIVA);
+        when(repo.findById(1L)).thenReturn(Optional.of(directiva1));
+        when(repo.findById(2L)).thenReturn(Optional.of(directiva2));
+        when(repo.countByRol(RolUsuario.DIRECTIVA)).thenReturn(2L);
+        when(repo.save(directiva2)).thenReturn(directiva2);
+
+        UsuarioResponse res = service.cambiarRol(2L, new CambiarRolRequest(RolUsuario.OBSERVADOR, 1L));
+
+        assertEquals(RolUsuario.OBSERVADOR, res.rol());
+    }
+
+    // ---------- Privilegios de cada rol (enum) ----------
+
+    @Test
+    void privilegios_deCadaRol_sonDiferenciados() {
+        assertTrue(RolUsuario.VECINO.puedeActivarAlarmas());
+        assertFalse(RolUsuario.VECINO.puedeMarcarAtendida());
+
+        assertTrue(RolUsuario.DELEGADO.puedeMarcarAtendida());
+        assertFalse(RolUsuario.DELEGADO.puedeGestionarRoles());
+
+        assertTrue(RolUsuario.DIRECTIVA.puedeGestionarRoles());
+        assertTrue(RolUsuario.DIRECTIVA.puedeGestionarCualquierAlerta());
+
+        assertTrue(RolUsuario.OBSERVADOR.esSoloLectura());
+        assertFalse(RolUsuario.VECINO.esSoloLectura());
     }
 }
