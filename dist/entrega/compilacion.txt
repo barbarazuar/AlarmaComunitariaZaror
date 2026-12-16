@@ -1,0 +1,4 @@
+﻿Commit: d4033a6965d81a353e49c704f33fa22892aa0cc3
+Backend host: 10.0.2.2
+Generado: 2026-12-16T10:31:49.1747240-03:00
+Instalacion y prueba manual en dispositivo: pendiente de registrar.
