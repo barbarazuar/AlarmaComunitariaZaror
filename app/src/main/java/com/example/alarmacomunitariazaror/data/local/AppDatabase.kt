@@ -10,7 +10,7 @@ import com.example.alarmacomunitariazaror.model.Alerta
 import com.example.alarmacomunitariazaror.model.Usuario
 
 // Lista las tablas (entities). Si cambias una tabla, sube "version" y agrega una Migration.
-@Database(entities = [Alerta::class, Usuario::class], version = 2, exportSchema = false)
+@Database(entities = [Alerta::class, Usuario::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun alertaDao(): AlertaDao   // Room implementa esto por ti
     abstract fun usuarioDao(): UsuarioDao
@@ -28,6 +28,13 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // Version 3: rol del usuario (VECINO, DELEGADO, DIRECTIVA, OBSERVADOR). Las cuentas anteriores quedan como VECINO.
+        val MIGRACION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE usuarios ADD COLUMN rol TEXT NOT NULL DEFAULT 'VECINO'")
+            }
+        }
+
         // @Volatile: todos los hilos ven siempre el valor mas reciente
         @Volatile private var instancia: AppDatabase? = null
 
@@ -38,7 +45,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,  // contexto de la app, no de una pantalla
                     AppDatabase::class.java,
                     "alarma_comunitaria.db"      // nombre del archivo SQLite
-                ).addMigrations(MIGRACION_1_2).build().also { instancia = it }
+                ).addMigrations(MIGRACION_1_2, MIGRACION_2_3).build().also { instancia = it }
             }
     }
 }

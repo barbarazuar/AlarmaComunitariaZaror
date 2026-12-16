@@ -24,6 +24,7 @@ data class RegistroUiState(
     val confirmarClave: String = "",
     val direccion: String = "",
     val aceptaTerminos: Boolean = false,
+    val rol: RolUsuario = RolUsuario.VECINO,   // tipo de cuenta elegido (solo VECINO u OBSERVADOR)
     val errores: RegistroErrores = RegistroErrores(),
     val cargando: Boolean = false,        // muestra la ruedita en el botón
     val errorGeneral: String? = null,     // error del servidor que no pertenece a un campo
@@ -39,6 +40,21 @@ data class LoginUiState(
     val errorGeneral: String? = null,     // "Correo o contraseña incorrectos"
     val cargando: Boolean = false,
     val sesionIniciada: Boolean = false
+)
+
+// ---------- PERFIL (editar nombre y direccion del usuario conectado) ----------
+data class PerfilUiState(
+    val cargando: Boolean = false,
+    val mensajeExito: String? = null,
+    val mensajeError: String? = null
+)
+
+// ---------- RECUPERAR CLAVE ----------
+data class RecuperarClaveUiState(
+    val cargando: Boolean = false,
+    val recuperada: Boolean = false,      // true cuando el servidor ya cambio la clave
+    val mensajeExito: String? = null,
+    val mensajeError: String? = null
 )
 
 // ---------- PANEL DE ALARMA (formulario de nueva alerta) ----------

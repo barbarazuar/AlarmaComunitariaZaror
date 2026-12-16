@@ -13,12 +13,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -74,32 +72,38 @@ fun AppNavigation() {
             }
 
             composable(Screen.RecuperarClave.route) {
-                var mensajeRecuperacion by remember { mutableStateOf<String?>(null) }
+                val recuperar by authViewModel.recuperar.collectAsState()
+                // Al salir de la pantalla se limpia el estado para que no reaparezca el mensaje anterior
+                DisposableEffect(Unit) { onDispose { authViewModel.recuperarConsumido() } }
                 PantallaSecundaria(
                     titulo = Screen.RecuperarClave.titulo,
                     onVolver = { navController.popBackStack() }
                 ) {
                     RecuperarClaveScreen(
-                        mensajeExito = mensajeRecuperacion,
-                        onRecuperar = { _, _, _ ->
-                            // Persona 3 conectará aquí POST /api/usuarios/recuperar-clave desde AuthViewModel
-                            mensajeRecuperacion = "Solicitud validada y lista para sincronizar con el servidor"
-                        },
+                        cargando = recuperar.cargando,
+                        mensajeExito = recuperar.mensajeExito,
+                        mensajeError = recuperar.mensajeError,
+                        onRecuperar = authViewModel::recuperarClave,
                         onVolver = { navController.popBackStack() }
                     )
                 }
             }
 
             composable(Screen.Registro.route) {
+                val registro by authViewModel.registro.collectAsState()
                 RegistroScreen(
                     viewModel = authViewModel,
+                    rolSeleccionado = registro.rol,
+                    onRolChange = authViewModel::onRegRol,
                     onRegistrado = { navController.popBackStack() },
                     onVolver = { navController.popBackStack() }
                 )
             }
 
             composable(Screen.Panel.route) {
+                val rolActual by authViewModel.rol.collectAsState()
                 PanelRoute(
+                    rolUsuario = rolActual,
                     authViewModel = authViewModel,
                     alarmaViewModel = alarmaViewModel,
                     onIrAHistorial = {
@@ -122,7 +126,8 @@ fun AppNavigation() {
 
             composable(Screen.Perfil.route) {
                 val usuario by authViewModel.usuario.collectAsState()
-                var mensajePerfil by remember { mutableStateOf<String?>(null) }
+                val perfil by authViewModel.perfil.collectAsState()
+                DisposableEffect(Unit) { onDispose { authViewModel.perfilConsumido() } }
                 PantallaSecundaria(
                     titulo = Screen.Perfil.titulo,
                     onVolver = { navController.popBackStack() }
@@ -131,11 +136,11 @@ fun AppNavigation() {
                         nombreInicial = usuario?.nombre ?: "Vecino demo",
                         correo = usuario?.correo ?: "vecino@zaror.cl",
                         direccionInicial = usuario?.direccion ?: "Población Zaror",
-                        mensajeExito = mensajePerfil,
-                        onGuardar = { _, _ ->
-                            // Persona 3 conectará aquí PUT /api/usuarios/{id} desde AuthViewModel
-                            mensajePerfil = "Datos validados listos para sincronizar con el perfil"
-                        }
+                        rol = usuario?.rol ?: RolUsuario.VECINO.name,
+                        cargando = perfil.cargando,
+                        mensajeExito = perfil.mensajeExito,
+                        mensajeError = perfil.mensajeError,
+                        onGuardar = authViewModel::actualizarPerfil
                     )
                 }
             }
@@ -144,8 +149,7 @@ fun AppNavigation() {
                 val alertas by alarmaViewModel.alertas.collectAsState()
                 val remoto by alarmaViewModel.remoto.collectAsState()
                 val usuario by authViewModel.usuario.collectAsState()
-                // Persona 3 conectará aquí RolUsuario.desde(usuario?.rol)
-                val rolActual = RolUsuario.VECINO
+                val rolActual by authViewModel.rol.collectAsState()
                 // Al abrir el historial se sincroniza con ms-alertas
                 LaunchedEffect(Unit) { alarmaViewModel.refrescarAlertas() }
                 PantallaSecundaria(
@@ -168,8 +172,8 @@ fun AppNavigation() {
 
             composable(Screen.Vecinos.route) {
                 val vecinos by alarmaViewModel.vecinos.collectAsState()
-                // Persona 3 conectará aquí RolUsuario.desde(usuario?.rol).puedeGestionarRoles y PATCH /rol
-                val rolActual = RolUsuario.VECINO
+                val usuario by authViewModel.usuario.collectAsState()
+                val rolActual by authViewModel.rol.collectAsState()
                 LaunchedEffect(Unit) { alarmaViewModel.cargarVecinos() }
                 PantallaSecundaria(
                     titulo = Screen.Vecinos.titulo,
@@ -177,7 +181,10 @@ fun AppNavigation() {
                 ) {
                     VecinosScreen(
                         estado = vecinos,
-                        puedeGestionarRoles = rolActual.puedeGestionarRoles
+                        puedeGestionarRoles = rolActual.puedeGestionarRoles,
+                        onCambiarRol = { vecino, nuevoRol ->
+                            alarmaViewModel.cambiarRolVecino(vecino, nuevoRol, usuario)
+                        }
                     )
                 }
             }

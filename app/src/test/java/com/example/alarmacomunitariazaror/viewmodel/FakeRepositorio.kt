@@ -25,8 +25,27 @@ class FakeRepositorio : RepositorioAlarma {
     var consultasClima = 0
     var coordenadas: Pair<Double, Double>? = null
     var resultadoVecinos: ResultadoRemoto<List<Vecino>> = ResultadoRemoto.Exito(listOf(Vecino("Ana", "Calle 123", "Vecino")))
-    override suspend fun registrarUsuario(nombre: String, correo: String, clave: String, direccion: String): ResultadoAuth {
-        registros++; delay(demora); return auth
+    var rolRegistrado: RolUsuario? = null
+    var perfilAuth: ResultadoAuth? = null          // null = actualiza y devuelve el usuario con los datos nuevos
+    var ultimoPerfil: Pair<String, String>? = null
+    var recuperacion: ResultadoAuth = ResultadoAuth.Exito(usuario, true)
+    var recuperaciones = 0
+    var resultadoRol: ResultadoRemoto<Unit> = ResultadoRemoto.Exito(Unit)
+    var cambioRol: Triple<Long, RolUsuario, Long>? = null
+    override suspend fun registrarUsuario(
+        nombre: String, correo: String, clave: String, direccion: String, rol: RolUsuario
+    ): ResultadoAuth {
+        registros++; rolRegistrado = rol; delay(demora); return auth
+    }
+    override suspend fun actualizarPerfil(usuario: Usuario, nombre: String, direccion: String): ResultadoAuth {
+        ultimoPerfil = nombre to direccion; delay(demora)
+        return perfilAuth ?: ResultadoAuth.Exito(usuario.copy(nombre = nombre, direccion = direccion), true)
+    }
+    override suspend fun recuperarClave(correo: String, direccion: String, nuevaClave: String): ResultadoAuth {
+        recuperaciones++; delay(demora); return recuperacion
+    }
+    override suspend fun cambiarRolUsuario(id: Long, nuevoRol: RolUsuario, solicitanteId: Long): ResultadoRemoto<Unit> {
+        cambioRol = Triple(id, nuevoRol, solicitanteId); return resultadoRol
     }
     override suspend fun iniciarSesion(correo: String, clave: String): ResultadoAuth {
         logins++; delay(demora); return auth

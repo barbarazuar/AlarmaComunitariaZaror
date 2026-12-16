@@ -53,6 +53,12 @@ interface UsuariosApi {
     @POST("api/usuarios/login")
     suspend fun login(@Body datos: LoginRequestRemoto): Response<UsuarioRemoto>
 
+    @POST("api/usuarios/recuperar-clave")
+    suspend fun recuperarClave(@Body datos: RecuperarClaveRequestRemoto): Response<UsuarioRemoto>
+
+    @PATCH("api/usuarios/{id}/rol")
+    suspend fun cambiarRol(@Path("id") id: Long, @Body datos: CambiarRolRequestRemoto): Response<UsuarioRemoto>
+
     @GET("api/usuarios")
     suspend fun listar(): Response<List<UsuarioRemoto>>
 

@@ -34,18 +34,26 @@ data class RegistroRequestRemoto(
     val nombre: String,
     val correo: String,
     val clave: String,
-    val direccion: String
+    val direccion: String,
+    val rol: String? = null   // opcional: el servidor deja VECINO si no viene (solo acepta VECINO u OBSERVADOR)
 )
 
 data class LoginRequestRemoto(val correo: String, val clave: String)
 
 data class ActualizarUsuarioRequestRemoto(val nombre: String, val direccion: String)
 
+// Body de POST /api/usuarios/recuperar-clave: la direccion registrada verifica a la persona
+data class RecuperarClaveRequestRemoto(val correo: String, val direccion: String, val nuevaClave: String)
+
+// Body de PATCH /api/usuarios/{id}/rol: solicitanteId es el usuario conectado y debe ser DIRECTIVA
+data class CambiarRolRequestRemoto(val rol: String, val solicitanteId: Long)
+
 data class UsuarioRemoto(
     val id: Long,
     val nombre: String,
     val correo: String,
-    val direccion: String
+    val direccion: String,
+    val rol: String? = null   // null si el servidor es anterior a los roles
 )
 
 // Formato de error de los dos microservicios: { status, mensaje, errores: {campo: mensaje} }

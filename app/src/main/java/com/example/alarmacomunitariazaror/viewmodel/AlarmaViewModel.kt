@@ -14,7 +14,11 @@ import com.example.alarmacomunitariazaror.model.Alerta
 import com.example.alarmacomunitariazaror.model.AlertaErrores
 import com.example.alarmacomunitariazaror.model.AlertasUiState
 import com.example.alarmacomunitariazaror.model.ClimaUiState
+import com.example.alarmacomunitariazaror.model.RolUsuario
+import com.example.alarmacomunitariazaror.model.Usuario
+import com.example.alarmacomunitariazaror.model.Vecino
 import com.example.alarmacomunitariazaror.model.VecinosUiState
+import com.example.alarmacomunitariazaror.model.rolUsuario
 import com.example.alarmacomunitariazaror.model.PanelUiState
 import com.example.alarmacomunitariazaror.model.TipoEmergencia
 import com.example.alarmacomunitariazaror.data.repository.VecinosFicticios
@@ -195,6 +199,35 @@ class AlarmaViewModel(private val repo: RepositorioAlarma) : ViewModel() {
                         aviso = "No se pudo consultar el servidor: se muestran contactos de demostración"
                     )
                 }
+            }
+        }
+    }
+
+    // PATCH /api/usuarios/{id}/rol. Solo la DIRECTIVA puede; el servidor tambien lo valida.
+    // Al terminar recarga la lista y deja el resultado en el aviso de la pantalla de vecinos.
+    fun cambiarRolVecino(vecino: Vecino, nuevoRol: RolUsuario, solicitante: Usuario?) {
+        val vecinoId = vecino.id
+        val solicitanteId = solicitante?.remoteId
+        val rechazo = when {
+            solicitante == null || !solicitante.rolUsuario.puedeGestionarRoles -> "Solo la directiva puede cambiar roles"
+            solicitanteId == null -> "Inicia sesión con una cuenta sincronizada con el servidor para cambiar roles"
+            vecinoId == null -> "Este contacto es de demostración y no se puede cambiar de rol"
+            else -> null
+        }
+        if (rechazo != null || vecinoId == null || solicitanteId == null) {
+            _vecinos.update { it.copy(aviso = rechazo) }
+            return
+        }
+        viewModelScope.launch {
+            val mensaje = when (val r = repo.cambiarRolUsuario(vecinoId, nuevoRol, solicitanteId)) {
+                is ResultadoRemoto.Exito -> "Rol de ${vecino.nombre} actualizado a ${nuevoRol.etiqueta}"
+                is ResultadoRemoto.ErrorHttp -> "No se pudo cambiar el rol: ${r.mensaje}"
+                is ResultadoRemoto.SinConexion -> "Sin conexión: no se pudo cambiar el rol"
+            }
+            when (val lista = repo.obtenerVecinos()) {
+                is ResultadoRemoto.Exito ->
+                    _vecinos.value = VecinosUiState(vecinos = lista.datos, desdeServidor = true, aviso = mensaje)
+                else -> _vecinos.update { it.copy(aviso = mensaje) }
             }
         }
     }
