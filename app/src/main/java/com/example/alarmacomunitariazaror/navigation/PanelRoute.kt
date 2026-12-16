@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import com.example.alarmacomunitariazaror.model.RolUsuario
 import com.example.alarmacomunitariazaror.nativo.GestorSonido
 import com.example.alarmacomunitariazaror.nativo.GestorUbicacion
 import com.example.alarmacomunitariazaror.nativo.ManejadorFoto
@@ -48,7 +49,8 @@ fun PanelRoute(
     onIrAHistorial: () -> Unit,
     onIrAVecinos: () -> Unit,
     onIrAPerfil: () -> Unit = {},
-    onCerrarSesion: () -> Unit
+    onCerrarSesion: () -> Unit,
+    rolUsuario: RolUsuario = RolUsuario.VECINO
 ) {
     val context = LocalContext.current
     val panel by alarmaViewModel.panel.collectAsState()
@@ -180,6 +182,7 @@ fun PanelRoute(
                 panel = panel,
                 clima = clima,
                 nombreVecino = usuario?.nombre ?: "Vecino demo",
+                rolUsuario = rolUsuario,
                 onTipoChange = alarmaViewModel::onTipoChange,
                 onDescripcionChange = alarmaViewModel::onDescripcionChange,
                 onTomarFoto = {

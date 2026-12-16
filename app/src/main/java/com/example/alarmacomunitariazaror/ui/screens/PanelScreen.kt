@@ -30,6 +30,7 @@ import coil.compose.AsyncImage
 import com.example.alarmacomunitariazaror.R
 import com.example.alarmacomunitariazaror.model.ClimaUiState
 import com.example.alarmacomunitariazaror.model.PanelUiState
+import com.example.alarmacomunitariazaror.model.RolUsuario
 import com.example.alarmacomunitariazaror.model.TipoEmergencia
 import com.example.alarmacomunitariazaror.ui.components.CampoValidado
 import com.example.alarmacomunitariazaror.ui.components.ClimaCard
@@ -40,6 +41,7 @@ fun PanelScreen(
     panel: PanelUiState,                          // todo lo que la pantalla muestra
     clima: ClimaUiState,                          // dato de la API externa (clima del sector)
     nombreVecino: String,                         // datos del vecino con sesión iniciada
+    rolUsuario: RolUsuario = RolUsuario.VECINO,
     onTipoChange: (TipoEmergencia) -> Unit,
     onDescripcionChange: (String) -> Unit,
     onTomarFoto: () -> Unit,                      // la acción real (cámara) la decide PanelRoute
@@ -97,9 +99,32 @@ fun PanelScreen(
                     )
                 }
                 Spacer(Modifier.width(12.dp))
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(nombreVecino, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text("Sector Población Zaror, Cerrillos", style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(6.dp))
+                    AssistChip(
+                        onClick = {},
+                        enabled = false,
+                        leadingIcon = { Icon(Icons.Filled.Badge, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        label = { Text("Rol: ${rolUsuario.etiqueta}") }
+                    )
+                }
+            }
+        }
+
+        if (rolUsuario.esSoloLectura()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+            ) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Visibility, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = rolUsuario.resumenPrivilegios(),
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             }
         }
@@ -192,10 +217,10 @@ fun PanelScreen(
 
         // --- BOTÓN DE PÁNICO CON ESTADO DE CARGA Y PULSO ---
         Button(
-            // Si la alarma suena, el botón la detiene; si no, intenta activarla
+            // Si la alarma suena, el botón la detiene; si no, intenta activarla (bloqueado para rol Observador)
             onClick = if (panel.alarmaActiva) onDesactivar else onActivar,
             colors = ButtonDefaults.buttonColors(containerColor = colorBoton, contentColor = Color.White),
-            enabled = !panel.guardando,
+            enabled = !panel.guardando && (panel.alarmaActiva || rolUsuario.puedeActivarAlarmas),
             shape = CircleShape,
             contentPadding = PaddingValues(0.dp),
             modifier = Modifier.size(200.dp).scale(escala)   // scale aplica el pulso
@@ -220,7 +245,11 @@ fun PanelScreen(
                 }
             } else {
                 Text(
-                    text = if (panel.alarmaActiva) "DETENER\nALARMA" else "ACTIVAR\nALARMA",
+                    text = when {
+                        !rolUsuario.puedeActivarAlarmas && !panel.alarmaActiva -> "SOLO\nLECTURA"
+                        panel.alarmaActiva -> "DETENER\nALARMA"
+                        else -> "ACTIVAR\nALARMA"
+                    },
                     textAlign = TextAlign.Center,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
@@ -228,7 +257,11 @@ fun PanelScreen(
             }
         }
         Text(
-            text = if (panel.alarmaActiva) "La alarma está sonando…" else "Completa los datos y pulsa el botón",
+            text = when {
+                panel.alarmaActiva -> "La alarma está sonando…"
+                !rolUsuario.puedeActivarAlarmas -> "Tu rol de Observador no permite activar alarmas"
+                else -> "Completa los datos y pulsa el botón"
+            },
             style = MaterialTheme.typography.bodyMedium
         )
         Text(

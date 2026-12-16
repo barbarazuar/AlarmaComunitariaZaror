@@ -25,6 +25,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.alarmacomunitariazaror.model.RolUsuario
 import com.example.alarmacomunitariazaror.ui.screens.HistorialScreen
 import com.example.alarmacomunitariazaror.ui.screens.LoginScreen
 import com.example.alarmacomunitariazaror.ui.screens.PerfilScreen
@@ -142,6 +143,9 @@ fun AppNavigation() {
             composable(Screen.Historial.route) {
                 val alertas by alarmaViewModel.alertas.collectAsState()
                 val remoto by alarmaViewModel.remoto.collectAsState()
+                val usuario by authViewModel.usuario.collectAsState()
+                // Persona 3 conectará aquí RolUsuario.desde(usuario?.rol)
+                val rolActual = RolUsuario.VECINO
                 // Al abrir el historial se sincroniza con ms-alertas
                 LaunchedEffect(Unit) { alarmaViewModel.refrescarAlertas() }
                 PantallaSecundaria(
@@ -152,6 +156,8 @@ fun AppNavigation() {
                         alertas = alertas,
                         refrescando = remoto.refrescando,
                         mensaje = remoto.mensaje,
+                        rolUsuario = rolActual,
+                        usuarioActual = usuario?.nombre.orEmpty(),
                         onRefrescar = alarmaViewModel::refrescarAlertas,
                         onAtender = alarmaViewModel::marcarAtendida,
                         onEditar = alarmaViewModel::editarDescripcion,
@@ -162,12 +168,17 @@ fun AppNavigation() {
 
             composable(Screen.Vecinos.route) {
                 val vecinos by alarmaViewModel.vecinos.collectAsState()
+                // Persona 3 conectará aquí RolUsuario.desde(usuario?.rol).puedeGestionarRoles y PATCH /rol
+                val rolActual = RolUsuario.VECINO
                 LaunchedEffect(Unit) { alarmaViewModel.cargarVecinos() }
                 PantallaSecundaria(
                     titulo = Screen.Vecinos.titulo,
                     onVolver = { navController.popBackStack() }
                 ) {
-                    VecinosScreen(vecinos)
+                    VecinosScreen(
+                        estado = vecinos,
+                        puedeGestionarRoles = rolActual.puedeGestionarRoles
+                    )
                 }
             }
         }

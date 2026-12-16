@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.alarmacomunitariazaror.model.Alerta
+import com.example.alarmacomunitariazaror.model.RolUsuario
 import com.example.alarmacomunitariazaror.ui.components.AlertaCard
 import com.example.alarmacomunitariazaror.util.ValidadorFormulario
 
@@ -39,6 +40,8 @@ fun HistorialScreen(
     alertas: List<Alerta>,
     refrescando: Boolean = false,
     mensaje: String? = null,
+    rolUsuario: RolUsuario? = null,
+    usuarioActual: String = "",
     onRefrescar: () -> Unit = {},
     onAtender: ((Alerta) -> Unit)? = null,
     onEditar: ((Alerta, String) -> Unit)? = null,
@@ -118,13 +121,15 @@ fun HistorialScreen(
                     item { Text(mensaje, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.fillMaxWidth()) }
                 }
                 items(alertas, key = { it.id }) { alerta ->
+                    val puedeAtender = rolUsuario?.puedeMarcarAtendida ?: true
+                    val puedeModificar = rolUsuario?.puedeModificarAlerta(alerta.vecinoNombre, usuarioActual) ?: true
                     AlertaCard(
                         alerta = alerta,
-                        onAtender = onAtender?.let { { it(alerta) } },
-                        onEditar = onEditar?.let {
+                        onAtender = if (puedeAtender) onAtender?.let { { it(alerta) } } else null,
+                        onEditar = if (puedeModificar) onEditar?.let {
                             { alertaAEditar = alerta; textoEdicion = alerta.descripcion }
-                        },
-                        onEliminar = onEliminar?.let { { alertaAEliminar = alerta } }
+                        } else null,
+                        onEliminar = if (puedeModificar) onEliminar?.let { { alertaAEliminar = alerta } } else null
                     )
                 }
             }

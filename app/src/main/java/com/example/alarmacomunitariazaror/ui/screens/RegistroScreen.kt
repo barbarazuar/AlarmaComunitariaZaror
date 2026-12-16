@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.alarmacomunitariazaror.model.RolUsuario
 import com.example.alarmacomunitariazaror.ui.components.CampoValidado
 import com.example.alarmacomunitariazaror.viewmodel.AuthViewModel
 
@@ -26,7 +27,9 @@ import com.example.alarmacomunitariazaror.viewmodel.AuthViewModel
 fun RegistroScreen(
     viewModel: AuthViewModel,
     onRegistrado: () -> Unit,
-    onVolver: () -> Unit
+    onVolver: () -> Unit,
+    rolSeleccionado: RolUsuario = RolUsuario.VECINO,
+    onRolChange: ((RolUsuario) -> Unit)? = null
 ) {
     val estado by viewModel.registro.collectAsState()
 
@@ -65,6 +68,23 @@ fun RegistroScreen(
             estado.confirmarClave, viewModel::onRegConfirmar, "Repetir contraseña", Icons.Filled.Lock,
             estado.errores.confirmar, esClave = true, accion = ImeAction.Done
         )
+
+        if (onRolChange != null) {
+            Text("Tipo de cuenta", style = MaterialTheme.typography.labelLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RolUsuario.rolesAutoRegistro.forEach { rol ->
+                    FilterChip(
+                        selected = rolSeleccionado == rol,
+                        onClick = { onRolChange(rol) },
+                        label = { Text(rol.etiqueta) }
+                    )
+                }
+            }
+            Text(
+                text = rolSeleccionado.resumenPrivilegios(),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
 
         // Checkbox de términos + mensaje de error animado
         // toggleable: tocar el texto también marca la casilla (área táctil más grande)
