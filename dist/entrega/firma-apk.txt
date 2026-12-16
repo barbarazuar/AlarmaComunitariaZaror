@@ -1,0 +1,23 @@
+﻿WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/C:/Users/barba/AppData/Local/Android/Sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+System.Management.Automation.RemoteException
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=Alarma Comunitaria Zaror, OU=Proyecto Academico, O=Zaror, C=CL
+V2 Signer: certificate SHA-256 digest: bc8f2030a34da528e97b03454c4a3812cd8b44e7343a750868a2f705da868cd6
+V2 Signer: certificate SHA-1 digest: 437d95816c9b75046142ffcaee1f2c904c387e8b
+V2 Signer: certificate MD5 digest: b2289931ef9bfd0de09421a983343859
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 3072
+V2 Signer: public key SHA-256 digest: 767eaec86424ae3bbe8a12fb7ac2088d76d3e00a4d4253c47ec9eb5eb0ee9ec3
+V2 Signer: public key SHA-1 digest: 28dd6178da92068da8fc35292120a3888352d557
+V2 Signer: public key MD5 digest: 72b86c68cd485d0bec7a0302bae1f19f

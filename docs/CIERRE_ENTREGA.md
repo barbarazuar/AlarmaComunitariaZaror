@@ -12,7 +12,7 @@ casos nuevos de Kotest/MockK. El commit exacto de cada APK se conserva en
 | APK desde main | Pruebas, cobertura, lint y compilación release de la base integrada correctos | Conservar la salida completa de Preparar-Entrega.ps1 y verificar la APK distribuida |
 | IP de la defensa | La validación local usa 192.168.1.9 | Se usará otro PC; obtener su IPv4 y recompilar antes de la defensa |
 | Teléfono físico | No había un dispositivo físico conectado por ADB | Instalar, ejecutar el recorrido y registrar modelo, Android y evidencia |
-| Docente | Llave JKS existente y procedimiento privado preparado | Acordar el canal y recibir confirmación expresa para equipo de cuatro |
+| Docente | Llave JKS creada el 16-dic para la entrega y versionada en `.private/`, como pide la pauta | Acordar el canal y recibir confirmación expresa para equipo de cuatro |
 | AVA individual | Código y APK pueden reunirse en paquetes locales | Cada integrante activa y realiza su propia entrega antes del plazo |
 
 ## Cierre de la evaluación final (EFT)
@@ -27,7 +27,7 @@ Actualizado el 16 de diciembre de 2026.
 | Personalización visual | Nombre, logo e ícono en `main` | Capturas actualizadas en `docs/capturas/` |
 | POO y excepciones | Documentado en el README con los archivos donde se aplica | Nada |
 | Cobertura de 80 % o más | Android 99,64 %, ms-alertas 96,15 %, ms-usuarios 100 % (148 + 27 + 35 pruebas, sin fallos) | Repetir la medición con todo integrado en `main` |
-| APK release | Compila desde `main` con lint sin errores y firma verificada con apksigner usando la llave de depuración | Generarla con la llave JKS del equipo (`Preparar-Entrega.ps1`) y probarla en un teléfono físico |
+| APK release | Firmada con la llave de la entrega (`CN=Alarma Comunitaria Zaror`), lint sin errores y firma verificada con apksigner; compilada con host 10.0.2.2 | Recompilar con la IP del PC de la defensa (`Preparar-Entrega.ps1 -BackendHost IP`) y probarla en un teléfono físico |
 | Trello y AVA | Sin cambios desde la entrega anterior | Nuevas tarjetas del EFT y subida grupal más el formulario individual de cada integrante |
 
 ## Tablero real de cierre
@@ -74,7 +74,7 @@ esa APK. No declarar 192.168.1.9 como IP de la defensa si se utilizará otro PC.
 
 Solicitar confirmación escrita de si se admite un equipo de cuatro (la pauta
 adjunta describe parejas) y del canal privado para JKS, alias y credenciales.
-No enviar la llave ni contraseñas por GitHub, README, Trello o una captura.
+La llave de esta entrega está en `.private/` dentro del repositorio, por exigencia de la pauta. No mostrar sus contraseñas en capturas ni en Trello.
 Conservar respaldo y confirmar recepción por el canal acordado.
 
 Cada integrante debe ingresar a su propia cuenta AVA, usar la referencia final

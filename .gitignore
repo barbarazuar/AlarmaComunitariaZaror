@@ -14,10 +14,16 @@
 .cxx
 local.properties
 
-# Firma y artefactos privados de entrega
-/.private/
-/dist/
-*.jks
+# Entrega: la pauta del EFT exige el APK firmado y el .jks en el repositorio.
+# Se versionan .private/ (llave y signing.properties, solo de este trabajo academico)
+# y la APK de dist/entrega/. El resto de dist/ (reportes, APK antiguas) queda fuera.
+/dist/*
+!/dist/entrega/
+/dist/entrega/*
+!/dist/entrega/AlarmaComunitariaZaror-release.apk
+!/dist/entrega/SHA256SUMS.txt
+!/dist/entrega/firma-apk.txt
+!/dist/entrega/compilacion.txt
 *.keystore
 *.p12
 keystore.properties
